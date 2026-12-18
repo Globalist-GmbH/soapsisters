@@ -1,0 +1,74 @@
+<footer class="site-footer">
+  <div class="footer__top">
+    <div class="footer__brand">
+      {%- comment -%}
+        Wortmarke + Claim als freigegebene Logo-Datei (CI S. 3): TOGETHER IN CARE klein darüber, FOR SKIN, SOUL AND SISTERHOOD. darunter.
+        Schutzzone X (CI S. 4) setzt cart.css über den Abstand um den Block. Hinter TOGETHER IN CARE steht nie ein Punkt.
+      {%- endcomment -%}
+      <span class="footer__lockup" role="img" aria-label="Soapsister, {{ section.settings.claim }}, For skin, soul and sisterhood." lang="en" style="--lockup: url('{{ 'logo-wortmarke-claim.svg' | asset_url }}')"></span>
+    </div>
+    <nav class="footer__col" aria-label="Shop">
+      <h2 class="footer__heading">Shop</h2>
+      <a href="{{ routes.root_url }}#shop">Duschmousse</a>
+      <a href="{{ routes.root_url }}#zubehoer">Schwamm und Ente</a>
+      <a href="{{ routes.root_url }}#fragen">Fragen</a>
+    </nav>
+    <nav class="footer__col" aria-label="Rechtliches">
+      <h2 class="footer__heading">Rechtliches</h2>
+      {%- for block in section.blocks -%}
+        {%- comment -%} AGB gibt es noch nicht (facts.md Lücke 6): der Link erscheint erst, wenn in Shopify Nutzungsbedingungen hinterlegt sind. Startcheck. {%- endcomment -%}
+        {%- if block.settings.link contains 'terms-of-service' and shop.terms_of_service == blank -%}{%- continue -%}{%- endif -%}
+        <a href="{{ block.settings.link }}" {{ block.shopify_attributes }}>{{ block.settings.label }}</a>
+      {%- endfor -%}
+      <a href="{{ section.settings.withdrawal_link | default: '/pages/widerruf' }}">Vertrag widerrufen</a>
+      <button class="footer__cookie" type="button" data-cookie-settings>Cookie-Einstellungen</button>
+    </nav>
+    <div class="footer__col">
+      <h2 class="footer__heading">Kontakt</h2>
+      {%- if section.settings.email != blank -%}<a class="footer__contact" href="mailto:{{ section.settings.email }}">{{ section.settings.email }}</a>{%- endif -%}
+      {%- if section.settings.contact_link != blank -%}<a href="{{ section.settings.contact_link }}">Kontaktformular</a>{%- endif -%}
+      {%- if section.settings.address != blank -%}<p>{{ section.settings.address }}</p>{%- endif -%}
+      {%- if section.settings.tiktok != blank -%}<a href="{{ section.settings.tiktok }}" rel="noopener">TikTok</a>{%- endif -%}
+      {%- if section.settings.instagram != blank -%}<a href="{{ section.settings.instagram }}" rel="noopener">Instagram</a>{%- endif -%}
+    </div>
+  </div>
+  <div class="footer__meta">
+    {%- if shop.enabled_payment_types.size > 0 -%}
+      <ul class="footer__payments" aria-label="Zahlarten">
+        {%- for type in shop.enabled_payment_types -%}<li>{{ type | payment_type_svg_tag }}</li>{%- endfor -%}
+      </ul>
+    {%- elsif section.settings.payment_text != blank -%}
+      <p class="footer__pay-text">{{ section.settings.payment_text }}</p>
+    {%- endif -%}
+    <p>© {{ 'now' | date: '%Y' }} {{ shop.name }}</p>
+    <a class="footer__up" href="#main">Nach oben</a>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    { "type": "text", "id": "claim", "label": "Claim (Name im Logo für Screenreader)", "default": "Together in care", "info": "Laut CI ohne Punkt. Der sichtbare Claim steckt in der Logo-Datei Wortmarke + Claim." },
+    { "type": "text", "id": "withdrawal_link", "label": "Link zum Online-Widerruf", "default": "/pages/widerruf" },
+    { "type": "text", "id": "address", "label": "Adresse", "default": "SOAPSISTER GmbH, Adolf-Kolping-Str. 9, 80336 München", "info": "So steht es im Footer des Staging-Shops (03.11.2026). Vor dem Start gegen das Impressum prüfen." },
+    { "type": "text", "id": "email", "label": "E-Mail", "default": "hello@soapsister.de" },
+    { "type": "text", "id": "contact_link", "label": "Link zur Kontaktseite", "default": "/pages/kontakt", "info": "Seite mit der Vorlage page.contact anlegen. Leer lassen blendet den Link aus." },
+    { "type": "text", "id": "tiktok", "label": "TikTok (ganze Adresse)", "default": "https://www.tiktok.com/@soapsister.de" },
+    { "type": "text", "id": "instagram", "label": "Instagram (ganze Adresse)" },
+    { "type": "text", "id": "payment_text", "label": "Zahlarten als Text (nur ohne Shopify-Zahlungssymbole)", "default": "Zahlarten: PayPal, Apple Pay, Kreditkarte, Klarna Rechnung, Geschenkkarte", "info": "Aus dem Versand-Dokument des Kunden. Vor dem Start mit dem Checkout abgleichen." }
+  ],
+  "blocks": [
+    { "type": "link", "name": "Link", "settings": [ { "type": "text", "id": "label", "label": "Text" }, { "type": "text", "id": "link", "label": "Link (z. B. /policies/legal-notice)", "info": "Ein Link auf /policies/terms-of-service (AGB) erscheint erst, wenn die AGB in Shopify unter Richtlinien hinterlegt sind. Vor dem Start mit dem Kunden klären." } ] }
+  ],
+  "default": {
+    "blocks": [
+      { "type": "link", "settings": { "label": "Impressum", "link": "/policies/legal-notice" } },
+      { "type": "link", "settings": { "label": "Datenschutz", "link": "/policies/privacy-policy" } },
+      { "type": "link", "settings": { "label": "Widerrufsbelehrung", "link": "/policies/refund-policy" } },
+      { "type": "link", "settings": { "label": "AGB", "link": "/policies/terms-of-service" } },
+      { "type": "link", "settings": { "label": "Versand und Zahlung", "link": "/policies/shipping-policy" } }
+    ]
+  }
+}
+{% endschema %}

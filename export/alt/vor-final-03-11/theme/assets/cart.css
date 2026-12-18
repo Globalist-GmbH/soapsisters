@@ -1,0 +1,218 @@
+/* cart: owned by the cart agent. One calm pattern for the drawer and /cart (round 5, client feedback 03.11.2026):
+   small title, lines on hairlines, one suggestion, a short foot. Also header and footer brand rules (logo files and claim lock-up per CI p. 2 to 4).
+   Only CI colour tokens from base.css, type only through the CI roles (typography.md). */
+
+/* flavour pairs (CI p. 9 and 10): light colour is the accent or surface, dark colour is the type */
+.cart-tint--pink { --f-light: var(--pink); --f-dark: var(--plum); }
+.cart-tint--blue { --f-light: var(--sky); --f-dark: var(--navy); }
+.cart-tint--grey { --f-light: var(--coconut-dark); --f-dark: var(--ink); }
+
+/* micro role (CI p. 5): small, uppercase, tracked. Only labels and quiet actions. */
+.cart-sum__row dt, .drawer__close, .cart-drawer__count, .cart-line__remove, .cart-line__new {
+  font-family: var(--font-text); font-size: var(--step-micro); line-height: var(--lh-micro); letter-spacing: var(--track-micro); text-transform: uppercase;
+}
+/* body small: hints, delivery line, payment text, sizes */
+.cart-foot__hint, .cart-foot__note, .cart-pay-text, .cart-line__meta, .cart-line__each, .cart-upsell__price {
+  font-family: var(--font-text); font-weight: var(--weight-text); font-size: var(--step-small); line-height: var(--lh-body); letter-spacing: var(--track-body); text-transform: none;
+}
+
+/* page title: headline role on the small step, plum */
+.cart-page .cart-page__title { margin: 0 0 clamp(20px, 2.4vw, 32px); font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--step-headline-s); letter-spacing: var(--track-display); line-height: var(--lh-display); text-transform: uppercase; color: var(--plum); }
+
+/* drawer frame: the title is a quiet micro line in the bold cut (.t-micro.t-bold in the markup) */
+.cart-drawer { width: min(440px, 100vw); gap: 0; padding: 0; background: var(--coconut); }
+.cart-drawer .drawer__head { align-items: center; min-height: 60px; padding: 8px var(--gutter); border-bottom: 1px solid var(--ink); }
+/* base.css .drawer__title is Ostrich: the micro role is restated here so it wins */
+.cart-drawer .drawer__title { margin: 0; font-family: var(--font-text); font-weight: var(--weight-bold); font-size: var(--step-micro); line-height: var(--lh-micro); letter-spacing: var(--track-micro); text-transform: uppercase; color: var(--ink); white-space: nowrap; min-width: 0; }
+.cart-drawer__count { margin-left: 2px; }
+.cart-drawer .drawer__close { flex: none; margin-right: -12px; font-weight: var(--weight-bold); text-decoration: none; color: var(--ink); }
+.cart-drawer .drawer__close:hover { color: var(--plum); text-decoration: underline; text-underline-offset: 3px; }
+.cart-drawer .drawer__scroll { gap: 24px; padding: 8px var(--gutter) 24px; overscroll-behavior: contain; }
+.cart-drawer .drawer__foot { gap: 12px; padding: 16px var(--gutter) calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ink); background: var(--coconut); }
+.cart-foot__fine { display: grid; gap: 2px; margin-top: -6px; }
+.cart-foot__fine .tax-note { margin: 0; }
+.cart-foot__hint--center { text-align: center; }
+/* live region sits outside the drawer at the top left, so it never adds width */
+.cart-status { top: 0; left: 0; }
+.cart-drawer.is-empty .drawer__scroll { padding-top: clamp(24px, 6vh, 56px); }
+
+/* free shipping progress (only with a threshold setting) */
+.cart-ship { display: grid; gap: 8px; margin: 0; padding-top: 12px; }
+.cart-ship[hidden] { display: none; }
+.cart-ship__text { margin: 0; font-size: var(--step-small); letter-spacing: var(--track-body); font-weight: var(--weight-bold); color: var(--plum); }
+.cart-ship__bar { height: 6px; background: var(--white); box-shadow: inset 0 0 0 1px var(--plum); overflow: hidden; }
+.cart-ship__fill { display: block; height: 100%; width: 0; background: var(--plum); transition: width .4s cubic-bezier(.2, .7, .2, 1); }
+
+/* line items on hairlines: thumb (brings its own flavour podium), name, size, price, stepper, remove */
+.cart-lines { list-style: none; margin: 0; padding: 0; display: grid; }
+.cart-line { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; grid-template-areas: "media info price" "media actions actions"; gap: 4px 14px; align-items: start; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.cart-line__media { grid-area: media; display: block; aspect-ratio: 1; overflow: hidden; background: var(--white); }
+.cart-line__media img { width: 100%; height: 100%; object-fit: cover; }
+.cart-line__info { grid-area: info; display: grid; gap: 2px; min-width: 0; }
+/* name: body role in the bold cut, in the dark flavour colour */
+.cart-line__name { margin: 0; font-family: var(--font-text); font-weight: var(--weight-bold); font-size: var(--step-body); line-height: var(--lh-body); letter-spacing: var(--track-body); text-transform: none; color: var(--f-dark, var(--plum)); overflow-wrap: break-word; hyphens: manual; }
+.cart-line__name a { color: inherit; text-decoration: none; }
+a.cart-line__name { text-decoration: none; }
+.cart-line__name a:hover, a.cart-line__name:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* name link: 44px hit area through padding that a negative margin takes back, so the layout does not move */
+a.cart-line__name { display: block; padding-block: 10px; margin-block: -10px; }
+.cart-line__name a { display: inline-block; padding-block: 10px; margin-block: -10px; }
+.cart-line__meta, .cart-line__each { margin: 0; }
+.cart-line__each:empty { display: none; }
+/* the one quiet confirmation after "In den Warenkorb": a micro line on the new line */
+.cart-line__new { margin: 0; font-weight: var(--weight-bold); color: var(--f-dark, var(--plum)); }
+/* prices and totals: subline role in the bold cut (typography.md, Rollen im Shop) */
+.cart-line__price { grid-area: price; display: grid; justify-items: end; margin: 0; font-weight: var(--weight-bold); font-size: var(--step-subline); line-height: var(--lh-subline); letter-spacing: var(--track-subline); white-space: nowrap; }
+.cart-line__price s { font-size: var(--step-small); font-weight: var(--weight-text); letter-spacing: var(--track-body); }
+/* drawer is 440px at most: the subline step stays at its 22px floor there */
+.cart-drawer .cart-line__price, .cart-drawer .cart-sum__row--total dd { font-size: min(var(--step-subline), 22px); }
+.cart-line__actions { grid-area: actions; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.cart-line__remove { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; margin-right: -4px; border: 0; background: none; color: var(--ink); font-weight: var(--weight-bold); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cart-line__remove:hover { color: var(--plum); }
+
+/* quantity stepper, same in drawer and on /cart: 44px targets, thin frame */
+.qty { display: inline-flex; align-items: center; border: 1px solid var(--ink); background: var(--white); }
+.qty__btn { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 20px; font-weight: var(--weight-bold); line-height: 1; cursor: pointer; }
+.qty__btn:hover { background: var(--coconut); color: var(--plum); }
+.qty__value { min-width: 3ch; text-align: center; font-weight: var(--weight-bold); }
+.qty__input { width: 48px; height: 44px; padding: 0; border: 0; border-inline: 1px solid var(--ink); border-radius: 0; background: var(--white); color: var(--ink); font: inherit; font-weight: var(--weight-bold); text-align: center; -moz-appearance: textfield; appearance: textfield; }
+.qty__input::-webkit-outer-spin-button, .qty__input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+html:not(.js) .qty--field .qty__btn { display: none; }
+html:not(.js) .qty--field .qty__input { border: 0; }
+
+/* one suggestion: the Feelgood-Set sentence as title, then one compact row per missing part */
+.cart-upsell { display: grid; gap: 12px; padding: 14px; background: var(--white); }
+.cart-upsell[hidden] { display: none; }
+.cart-upsell__title { margin: 0; font-family: var(--font-text); font-weight: var(--weight-bold); font-size: var(--step-body); line-height: var(--lh-body); letter-spacing: var(--track-body); text-transform: none; color: var(--f-dark, var(--plum)); }
+.cart-upsell--done { padding-block: 12px; box-shadow: inset 4px 0 0 var(--f-light, var(--pink)); }
+.cart-upsell__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.cart-upsell__card { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-width: 0; }
+.cart-upsell__card[hidden] { display: none; }
+.cart-upsell__media { display: block; width: 56px; aspect-ratio: 1; overflow: hidden; background: var(--coconut); }
+.cart-upsell__media img { width: 100%; height: 100%; object-fit: cover; }
+.cart-upsell__text { display: grid; min-width: 0; }
+/* name link: 44px hit area that a negative margin takes back */
+.cart-upsell__name { display: flex; align-items: center; min-height: 44px; margin-block: -10px; color: var(--f-dark, var(--plum)); font-size: var(--step-small); font-weight: var(--weight-bold); line-height: 1.25; text-decoration: none; overflow-wrap: anywhere; hyphens: auto; }
+.cart-upsell__name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cart-upsell__price { margin: 0; line-height: 1.3; }
+.cart-upsell__price .unit-price { white-space: normal; }
+.cart-upsell__card .tax-note { line-height: 1.3; }
+.cart-upsell__form { margin: 0; }
+.cart-upsell__form .form-error { margin-top: 6px; }
+/* "Hinzufügen": the outline button from base.css, line colour from the card flavour (Plum, Navy or Ink) */
+.cart-upsell__card { --btn-line: var(--f-dark, var(--plum)); }
+
+/* empty state: never a dead end */
+.cart-empty { display: grid; gap: 16px; justify-items: start; }
+.cart-empty[hidden] { display: none; }
+/* empty message: subline role (CI p. 5), same in the drawer and on /cart */
+.cart-empty__text { margin: 0; max-width: 32ch; font-family: var(--font-text); font-weight: var(--weight-text); font-size: var(--step-subline); line-height: var(--lh-subline); letter-spacing: var(--track-subline); text-transform: uppercase; color: var(--plum); }
+.cart-empty__tiles { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cart-empty__tile { display: grid; align-content: start; gap: 8px; height: 100%; padding: 0 0 12px; background: var(--white); text-align: center; text-decoration: none; color: var(--f-dark, var(--plum)); font-family: var(--font-text); font-weight: var(--weight-bold); letter-spacing: var(--track-micro); font-size: var(--step-micro); line-height: var(--lh-micro); text-transform: uppercase; overflow-wrap: anywhere; hyphens: none; }
+.cart-empty__tile img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.cart-empty__tile:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.cart-empty__links { display: flex; flex-wrap: wrap; gap: 0 24px; margin: 0; }
+.cart-empty .text-link, .cart-page__more .text-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--plum); }
+/* inline links in hint and tax lines (Versand, Widerrufsbelehrung): the 44px hit area comes from base.css for the whole shop */
+
+/* totals */
+.cart-sum { display: grid; gap: 2px; margin: 0; }
+.cart-sum__row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.cart-sum__row dt, .cart-sum__row dd { margin: 0; }
+.cart-sum__row dt { font-weight: var(--weight-bold); }
+.cart-sum__row dd { text-align: right; }
+.cart-sum__row--total dd { font-size: var(--step-subline); line-height: var(--lh-subline); letter-spacing: var(--track-subline); font-weight: var(--weight-bold); }
+.cart-foot__hint, .cart-foot__note { margin: 0; }
+.cart-pay { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.cart-pay__icon { display: block; width: 38px; height: 24px; }
+.cart-pay-text { margin: 0; }
+.drawer__foot[hidden] { display: none; }
+.drawer__checkout { margin: 0; }
+
+/* /cart page: lines left, summary right on desktop */
+.cart-page__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: clamp(24px, 4vw, 64px); align-items: start; }
+.cart-page__main { display: grid; gap: 24px; min-width: 0; }
+.cart-page__form { display: grid; gap: 12px; margin: 0; }
+.cart-page__form.is-auto .cart__update { display: none; }
+.cart-page__form[aria-busy="true"] .cart-lines { opacity: .6; }
+.cart-page .cart__update { justify-self: start; }
+.cart-page .cart-lines { border-top: 1px solid var(--line); }
+.cart-page .cart-line { grid-template-columns: 96px minmax(0, 1fr) auto; gap: 4px 20px; padding: 20px 0; }
+.cart-page__summary { position: sticky; top: calc(var(--header-h) + 16px); display: grid; gap: 12px; padding: clamp(20px, 2vw, 28px); background: var(--white); }
+.cart-page__summary-title { margin: 0; color: var(--ink); }
+/* tax note: body-small role in sentence case, written like base.css .tax-note on cards, PDP and in the drawer.
+   One rule for the summary and the mobile bar, so neither inherits the micro or subline type around it. */
+.cart-page .page-tax { margin: 0; color: var(--ink); font-family: var(--font-text); font-weight: var(--weight-text); font-size: var(--step-small); line-height: var(--lh-body); letter-spacing: var(--track-body); text-transform: none; }
+.cart-page__summary .page-tax { margin-top: -6px; }
+.cart-page__checkout { width: 100%; margin-top: 4px; }
+/* quiet service lines under the button: delivery, payment, withdrawal */
+.cart-page__service { display: grid; gap: 4px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--line); }
+.cart-page__bar { display: none; }
+.cart-page__empty { display: grid; gap: 16px; }
+.cart-page__empty .cart-empty__text { margin: 0; }
+/* empty /cart: the stage card from home.css (.home-card, 44px title link there) */
+.cart-page__empty-grid { margin-top: 8px; }
+.cart-page__more { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin: 8px 0 0; }
+
+@media (max-width: 900px) {
+  .cart-page__grid { grid-template-columns: minmax(0, 1fr); }
+  .cart-page__summary { position: static; }
+  .cart-page__bar { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 calc(-1 * var(--gutter)); padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); background: var(--coconut); border-top: 1px solid var(--ink); }
+  .cart-page__bar-total { display: grid; margin: 0; font-size: var(--step-micro); letter-spacing: var(--track-micro); text-transform: uppercase; line-height: 1.15; }
+  .cart-page__bar-total strong { font-size: var(--step-subline); line-height: var(--lh-subline); letter-spacing: var(--track-subline); }
+  .cart-page__bar-total .page-tax { margin: 2px 0 0; }
+  .cart-page__bar-total .page-tax a { color: inherit; text-underline-offset: 3px; }
+  .cart-page__bar-button { flex: 1; max-width: 220px; }
+}
+@media (max-width: 600px) {
+  .cart-line, .cart-page .cart-line { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 4px 12px; padding: 14px 0; }
+}
+@media (max-width: 360px) {
+  .cart-line, .cart-page .cart-line { grid-template-columns: 56px minmax(0, 1fr); grid-template-areas: "media info" "media price" "actions actions"; }
+  .cart-line__price { justify-items: start; }
+  .cart-upsell__card { grid-template-columns: 48px minmax(0, 1fr); grid-template-areas: "media text" "form form"; row-gap: 8px; }
+  .cart-upsell__media { grid-area: media; width: 48px; }
+  .cart-upsell__text { grid-area: text; }
+  .cart-upsell__form { grid-area: form; }
+  .cart-upsell__form .button { width: 100%; }
+  .cart-empty__tiles { gap: 6px; }
+}
+
+/* header: Wortmarke from the CI vector file (base.css), protection zone 1/2 X (CI p. 4).
+   Nav, cart link, menu and footer headings are small upper-case lines: micro role with --track-micro (typography.md). */
+.site-header .nav__link, .site-header .nav__cart, .site-header .menu__toggle {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0; font-family: var(--font-text); font-size: var(--step-micro); letter-spacing: var(--track-micro); line-height: var(--lh-micro); text-transform: uppercase;
+}
+.site-header .menu__toggle { justify-content: center; min-width: 44px; }
+.site-header .wordmark { display: flex; align-items: center; min-height: 44px; }
+.site-header .nav__link { font-weight: var(--weight-text); }
+.site-header .nav__cart, .site-header .menu__toggle { font-weight: var(--weight-bold); }
+.site-header .nav__link:hover, .site-header .nav__cart:hover { color: var(--plum); }
+.site-header .menu__link { display: flex; align-items: center; min-height: 48px; font-size: var(--step-micro); letter-spacing: var(--track-micro); text-transform: uppercase; color: var(--white); }
+
+/* footer: Wortmarke + Claim lock-up (CI p. 3) with protection zone X on every side (CI p. 4), on ink.
+   X is the letter height of the Wortmarke: 82.4 of 455.5 units in logo-wortmarke-claim.svg, so X = 0.181 of the width.
+   The footer already pads the top (--footer-top) and the sides (--gutter); the brand block adds only what is missing up to X. */
+.site-footer { --footer-top: clamp(48px, 6vw, 80px); padding-top: var(--footer-top); }
+.footer__brand { --lockup-w: clamp(240px, 24vw, 400px); --x: calc(var(--lockup-w) * .181); gap: 0; padding: max(0px, calc(var(--x) - var(--footer-top))) var(--x) var(--x) max(0px, calc(var(--x) - var(--gutter))); }
+.footer__lockup { display: block; width: var(--lockup-w); max-width: 100%; aspect-ratio: 455.527 / 126.929; background: var(--coconut); -webkit-mask: var(--lockup) center / contain no-repeat; mask: var(--lockup) center / contain no-repeat; }
+.site-footer .footer__heading { margin: 0 0 4px; font-family: var(--font-text); font-weight: var(--weight-bold); font-size: var(--step-micro); line-height: var(--lh-micro); letter-spacing: var(--track-micro); text-transform: uppercase; color: var(--pink); }
+.site-footer .footer__col { gap: 0; }
+.site-footer .footer__col a, .site-footer .footer__cookie { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; min-width: 44px; padding: 0; }
+.site-footer .footer__col p { padding-top: 10px; }
+.site-footer .footer__meta { font-size: var(--step-micro); letter-spacing: var(--track-micro); text-transform: uppercase; border-top: 1px solid var(--bill-grey); }
+.site-footer .footer__up { display: inline-flex; align-items: center; min-height: 44px; }
+.footer__pay-text { margin: 0; }
+@media (max-width: 600px) {
+  /* one column: lock-up plus X left and right fills the width, so w = 100vw / (1 + 2 * .181) */
+  .footer__brand { --lockup-w: min(calc(100vw / 1.362), 400px); padding-right: max(0px, calc(var(--x) - var(--gutter))); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-ship__fill { transition: none; }
+}
+@media (forced-colors: active) {
+  .cart-ship__fill { forced-color-adjust: none; }
+  .footer__lockup { forced-color-adjust: none; background: CanvasText; }
+  .qty, .cart-upsell { border: 1px solid CanvasText; }
+}

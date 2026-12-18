@@ -1,0 +1,117 @@
+{%- comment -%}
+  Das Set, einmal auf der Seite (Kundenfeedback 03.11.2026): links das Set-Foto der Sorte (Tiegel, Schwamm und Ente auf Podesten
+  in der Farbwelt, photos-manifest.md), rechts der Set-Block (snippets/pdp-bundle). Auf einer Duschmousse sind Schwamm und Ente
+  derselben Farbe dabei, auf Zubehör die Mousse und das andere Zubehör derselben Farbe.
+  pdp.js findet den Block auf der Seite und hält ihn mit der Größenwahl der Kaufbox gleich.
+  Kein eigener Set-Preis und keine Ersparnis, solange das Set nicht als Artikel definiert ist (facts.md).
+{%- endcomment -%}
+{%- capture kind -%}{%- render 'pdp-kind', product: product -%}{%- endcapture -%}
+{%- liquid
+  assign kind = kind | strip
+  assign colour = product.metafields.soapsister.colour.value | default: 'grey' | handleize
+  case colour
+    when 'pink'
+      assign colour_name = 'Rosa'
+      assign flavour = 'lollipop'
+      assign photo_alt = section.settings.alt_pink
+    when 'blue'
+      assign colour_name = 'Blau'
+      assign flavour = 'marshmallow'
+      assign photo_alt = section.settings.alt_blue
+    else
+      assign colour = 'grey'
+      assign colour_name = 'Weiß'
+      assign flavour = 'coconut'
+      assign photo_alt = section.settings.alt_grey
+  endcase
+
+  assign has_mousse = false
+  if kind == 'mousse'
+    assign has_mousse = true
+  endif
+  assign has_sponge = false
+  assign has_duck = false
+  if kind == 'sponge'
+    assign has_sponge = true
+  elsif kind == 'duck'
+    assign has_duck = true
+  endif
+  assign extras = ''
+  unless has_mousse
+    for item in collections['duschmousse'].products
+      assign c = item.metafields.soapsister.colour.value | default: 'grey' | handleize
+      if c == colour
+        assign extras = extras | append: item.handle | append: ','
+        break
+      endif
+    endfor
+  endunless
+  for item in collections['zubehoer'].products
+    assign c = item.metafields.soapsister.colour.value | default: 'grey' | handleize
+    if c != colour or item.handle == product.handle
+      continue
+    endif
+    if item.handle contains 'schwamm' and has_sponge == false
+      assign extras = extras | append: item.handle | append: ','
+      assign has_sponge = true
+    elsif item.handle contains 'ente' and has_duck == false
+      assign extras = extras | append: item.handle | append: ','
+      assign has_duck = true
+    endif
+  endfor
+
+  if kind == 'mousse'
+    assign heading = 'Als Feelgood-Set in ' | append: colour_name
+    assign text = section.settings.text_mousse
+    assign button = 'Set in den Warenkorb'
+  else
+    assign heading = section.settings.heading_accessory
+    assign text = section.settings.text_accessory
+    assign button = 'Zusammen in den Warenkorb'
+  endif
+  assign form_id = 'PdpBundle-' | append: section.id
+  assign show_photo = false
+  if section.settings.theme_photos and section.settings.image == blank
+    assign show_photo = true
+  endif
+-%}
+{%- if extras != blank -%}
+<section class="pdp-set pdp-set--{{ colour }}{% if show_photo or section.settings.image != blank %} pdp-set--photo{% endif %}" aria-labelledby="{{ form_id }}-title">
+  {%- if section.settings.image != blank -%}
+    <div class="pdp-set__media">
+      <img class="pdp-set__photo" src="{{ section.settings.image | image_url: width: 1600 }}" srcset="{{ section.settings.image | image_url: width: 800 }} 800w, {{ section.settings.image | image_url: width: 1600 }} 1600w" sizes="(min-width: 900px) 50vw, 100vw" alt="{{ section.settings.image.alt | default: photo_alt | escape }}" width="{{ section.settings.image.width }}" height="{{ section.settings.image.height }}" loading="lazy">
+    </div>
+  {%- elsif show_photo -%}
+    <div class="pdp-set__media">
+      {%- assign p800 = 'photo-set-' | append: flavour | append: '-800.webp' -%}
+      {%- assign p1600 = 'photo-set-' | append: flavour | append: '-1600.webp' -%}
+      <img class="pdp-set__photo" src="{{ p1600 | asset_url }}" srcset="{{ p800 | asset_url }} 800w, {{ p1600 | asset_url }} 1600w" sizes="(min-width: 900px) 50vw, 100vw" alt="{{ photo_alt | escape }}" width="1600" height="2000" loading="lazy">
+    </div>
+  {%- endif -%}
+  <div class="pdp-set__box">
+    {%- if show_photo or section.settings.image != blank -%}
+      {%- render 'pdp-bundle', product: product, variant: product.selected_or_first_available_variant, form_id: form_id, handles: extras, heading: heading, text: text, colour: colour, button_label: button, theme_photos: section.settings.theme_photos, hide_lineup: true -%}
+    {%- else -%}
+      {%- render 'pdp-bundle', product: product, variant: product.selected_or_first_available_variant, form_id: form_id, handles: extras, heading: heading, text: text, colour: colour, button_label: button, theme_photos: section.settings.theme_photos -%}
+    {%- endif -%}
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "PDP Set",
+  "settings": [
+    { "type": "text", "id": "text_mousse", "label": "Satz (Duschmousse)", "default": "Mit dem Netzschwamm wird die Mousse zu Schaum." },
+    { "type": "text", "id": "heading_accessory", "label": "Überschrift (Zubehör)", "default": "Passt dazu" },
+    { "type": "text", "id": "text_accessory", "label": "Satz (Zubehör)", "default": "Schäum die Duschmousse in derselben Farbe mit dem nassen Schwamm auf." },
+    { "type": "header", "content": "Bild" },
+    { "type": "checkbox", "id": "theme_photos", "label": "Set-Foto der Sorte aus dem Theme zeigen", "default": true, "info": "photo-set-<sorte>: Tiegel, Ente und Schwamm auf Podesten in der Farbwelt der Sorte. Aus = die drei kleinen Bilder im Block." },
+    { "type": "image_picker", "id": "image", "label": "Eigenes Set-Bild (für alle Sorten)", "info": "Leer lassen, dann gilt das Set-Foto der Sorte." },
+    { "type": "text", "id": "alt_pink", "label": "Bildbeschreibung Rosa", "default": "Feelgood-Set Lollipop: Tiegel, rosa Badeente und rosa Netzschwamm auf drei rosa Podesten" },
+    { "type": "text", "id": "alt_blue", "label": "Bildbeschreibung Blau", "default": "Feelgood-Set Marshmallow: Tiegel, blaue Badeente und blauer Netzschwamm auf drei hellblauen Podesten" },
+    { "type": "text", "id": "alt_grey", "label": "Bildbeschreibung Weiß", "default": "Feelgood-Set Coconut: Tiegel, weiße Badeente und weißer Netzschwamm auf drei cremefarbenen Podesten" }
+  ],
+  "presets": [{ "name": "PDP Set" }]
+}
+{% endschema %}

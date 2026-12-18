@@ -1,0 +1,100 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "settings": {}
+    },
+    "film": {
+      "type": "pdp-film",
+      "settings": {
+        "anchor": "so-gehts",
+        "heading": "So fühlt es sich an",
+        "hold": 4
+      },
+      "blocks": {
+        "c0": {
+          "type": "cue",
+          "settings": {
+            "verb": "Nehmen",
+            "image": "photo-howto-1-1200.webp",
+            "alt": "Fingerspitze mit einem Klecks rosa Mousse, im Hintergrund unscharf der Lollipop-Tiegel",
+            "image_blue": "photo-texture-marshmallow-1600.webp",
+            "alt_blue": "Nahaufnahme der aufgeschlagenen Mousse in Eisblau mit feinen Luftblasen",
+            "image_grey": "photo-texture-coconut-1600.webp",
+            "alt_grey": "Nahaufnahme der aufgeschlagenen Mousse in hellem Grauweiß mit feinen Luftblasen"
+          }
+        },
+        "c1": {
+          "type": "cue",
+          "settings": {
+            "verb": "Aufschäumen",
+            "image": "photo-howto-2-1200.webp",
+            "alt": "Zwei nasse Hände verreiben weichen Schaum, vorne rechts unscharf der rosa Netzschwamm",
+            "image_blue": "photo-hand-marshmallow-1600.webp",
+            "alt_blue": "Hand mit hellblauem Schaum vor blauen Fliesen, daneben der blaue Netzschwamm",
+            "image_grey": "photo-hand-coconut-1600.webp",
+            "alt_grey": "Offene Hand mit weißem Schaum vor hellen Fliesen, daneben der weiße Netzschwamm"
+          }
+        },
+        "c2": {
+          "type": "cue",
+          "settings": {
+            "verb": "Abspülen",
+            "image": "photo-howto-3-1200.webp",
+            "alt": "Schulter unter dem warmen Wasserstrahl, der letzte Schaum wird abgespült"
+          }
+        }
+      },
+      "block_order": [
+        "c0",
+        "c1",
+        "c2"
+      ]
+    },
+    "set": {
+      "type": "pdp-set",
+      "settings": {}
+    },
+    "faq": {
+      "type": "home-faq",
+      "settings": {
+        "title": "Bevor du bestellst",
+        "anchor": "fragen"
+      },
+      "blocks": {
+        "q0": {
+          "type": "qa",
+          "settings": {
+            "question": "Welche Größe soll ich nehmen?",
+            "answer": "Jede Duschmousse gibt es im Tiegel mit 250 g und mit 75 g. Den Preis pro Kilogramm siehst du direkt an jeder Größe."
+          }
+        },
+        "q1": {
+          "type": "qa",
+          "settings": {
+            "question": "Wonach duften die Sorten?",
+            "answer": "Lollipop duftet nach Orange und Granatapfel, Coconut nach Kokos und Marshmallow nach Buttermilch."
+          }
+        },
+        "q4": {
+          "type": "qa",
+          "settings": {
+            "question": "Kann ich etwas zurückschicken?",
+            "answer": "Du hast 14 Tage Widerrufsrecht ab Erhalt. Details stehen in der Widerrufsbelehrung."
+          }
+        }
+      },
+      "block_order": [
+        "q0",
+        "q1",
+        "q4"
+      ]
+    }
+  },
+  "order": [
+    "main",
+    "film",
+    "set",
+    "faq"
+  ]
+}

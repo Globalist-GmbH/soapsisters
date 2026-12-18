@@ -1,0 +1,4 @@
+{
+  "sections": { "edge": { "type": "product-shop", "settings": { "collection": "test-edge", "anchor": "edge" } } },
+  "order": ["edge"]
+}

@@ -1,0 +1,6 @@
+{
+  "sections": {
+    "about": { "type": "about-founder", "settings": { "portrait": "/assets/girl.jpg", "portrait_alt": "Testbild" } }
+  },
+  "order": ["about"]
+}

@@ -1,0 +1,62 @@
+{%- layout none -%}
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Dein Gutschein über {{ gift_card.initial_value | money }} bei {{ shop.name }}</title>
+  {%- comment -%} Same text font as layout/theme.liquid: change text_font there and here together (typography.md). {%- endcomment -%}
+  {%- assign text_font = 'barlow-condensed-latin' -%}
+  <style>
+    /* 'Soap Display': OFL derivative of Ostrich Sans Black with Ä Ö Ü É € added (assets/ostrich-sans-OFL.txt, typography.md) */
+    @font-face { font-family: 'Soap Display'; font-weight: 900; font-display: swap; src: url('{{ 'soap-display-900.woff2' | asset_url }}') format('woff2'); }
+    @font-face { font-family: 'Soap Text'; font-weight: 300 500; font-display: swap; src: url('{{ text_font | append: '-400-normal.woff2' | asset_url }}') format('woff2'); }
+    @font-face { font-family: 'Soap Text'; font-weight: 600 900; font-display: swap; src: url('{{ text_font | append: '-600-normal.woff2' | asset_url }}') format('woff2'); }
+  </style>
+  <link rel="stylesheet" href="{{ 'base.css' | asset_url }}">
+  <link rel="stylesheet" href="{{ 'pages.css' | asset_url }}">
+  {{ content_for_header }}
+</head>
+<body class="password-layout">
+  <header class="site-header password-layout__header">
+    <a class="wordmark" href="{{ shop.url }}"><img class="wordmark__img" src="{{ 'logo-wortmarke.svg' | asset_url }}" alt="{{ shop.name }}, Startseite" width="469" height="104"></a>
+  </header>
+  <main id="main" class="page page--narrow gift-card">
+    <h1 class="page__title">Dein Gutschein</h1>
+    {%- if gift_card.expired or gift_card.enabled == false -%}
+      <p class="page-form__errors" role="status">{% if gift_card.expired %}Dieser Gutschein ist abgelaufen.{% else %}Dieser Gutschein ist nicht mehr gültig.{% endif %}</p>
+    {%- endif -%}
+    <dl class="gift-card__facts">
+      <div>
+        <dt>Guthaben</dt>
+        <dd class="gift-card__balance">{{ gift_card.balance | money }}</dd>
+      </div>
+      {%- if gift_card.balance != gift_card.initial_value -%}
+        <div>
+          <dt>Ursprünglicher Wert</dt>
+          <dd>{{ gift_card.initial_value | money }}</dd>
+        </div>
+      {%- endif -%}
+      <div>
+        <dt>Code</dt>
+        <dd class="gift-card__code">{{ gift_card.code | format_code }}</dd>
+      </div>
+      {%- if gift_card.expires_on -%}
+        <div>
+          <dt>Gültig bis</dt>
+          <dd><time datetime="{{ gift_card.expires_on | date: '%Y-%m-%d' }}">{{ gift_card.expires_on | date: '%d.%m.%Y' }}</time></dd>
+        </div>
+      {%- endif -%}
+    </dl>
+    <p class="page__lead">Gib den Code an der Kasse ein.</p>
+    <div class="page__actions">
+      <a class="button" href="{{ shop.url }}">Zum Shop</a>
+      {%- if gift_card.pass_url -%}
+        <a class="page-link" href="{{ gift_card.pass_url }}">Zu Apple Wallet hinzufügen</a>
+      {%- endif -%}
+      <button class="page-link page-link--button" type="button" onclick="window.print()">Drucken</button>
+    </div>
+  </main>
+</body>
+</html>

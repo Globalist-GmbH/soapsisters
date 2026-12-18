@@ -1,0 +1,12 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "settings": {
+        "tax_note": "Kein Ausweis der Umsatzsteuer, zzgl. [Versand]",
+        "show_safety": false
+      }
+    }
+  },
+  "order": ["main"]
+}

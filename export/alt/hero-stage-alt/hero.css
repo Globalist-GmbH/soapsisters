@@ -1,0 +1,104 @@
+/* hero stage, round 6: the product still across the screen, the headline, one short subline (the label facts)
+   and one CTA into the Sorten section. White soap bubbles drift up and sideways across the whole stage, with one
+   pause control. No film, no lock-up, no scent boxes (client decisions 03.11.2026). Owned by the hero agent.
+   CI rules: only the CI colour tokens from base.css, no tints or gradients in the UI (the pink to blue stage lives
+   only inside the photograph), type only through the role classes and tokens, the button is the one button of
+   base.css. Motion only with js and prefers-reduced-motion: no-preference. */
+.hero-stage {
+  position: relative; display: grid; grid-template-columns: repeat(12, 1fr); align-content: center;
+  column-gap: var(--gutter);
+  min-height: clamp(560px, 56vw, calc(100svh - var(--header-h, 72px)));
+  padding: clamp(40px, 5vw, 80px) var(--gutter); background: var(--white); color: var(--ink); overflow: hidden; isolation: isolate;
+}
+.hero-stage__media { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.hero-stage__picture { display: block; width: 100%; height: 100%; }
+.hero-stage__image { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 72% 50%; }
+
+.hero-stage__intro { position: relative; z-index: 3; grid-column: 1 / 8; align-self: center; display: grid; justify-items: start; gap: clamp(22px, 2.2vw, 32px); min-width: 0; }
+.hero-stage__head { display: grid; }
+.hero-stage__title { margin: 0; color: var(--plum); }
+/* the one subline: the label facts, bold so plum on the pink sky is a large-text pair (4.12:1, typography.md) */
+.hero-stage__subline { margin: 0; max-width: 34ch; color: var(--plum); }
+.hero-stage__actions { display: flex; }
+
+/* proof and certificate slots: render only when the merchant fills them */
+.hero-stage__proof { margin: 0; display: grid; gap: 2px; max-width: 46ch; }
+.hero-stage__certificates { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+.hero-stage__certificates img { width: auto; height: 40px; }
+
+/* the soap bubbles: without js or with reduced motion there is nothing, so no ring ever stands still in the sky */
+.hero-stage__bubbles { display: none; }
+
+/* the one pause control of the bubbles (WCAG 2.2.2), square like every control in the shop. hero.js shows it. */
+.hero-stage__pause { position: absolute; right: var(--gutter); bottom: var(--gutter); z-index: 4; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 0; background: var(--white); color: var(--ink); cursor: pointer; }
+.hero-stage__pause[hidden] { display: none; }
+.hero-stage__pause:focus-visible { outline: 3px solid var(--plum); outline-offset: 3px; }
+.hero-stage__pause-icon { display: block; width: 14px; height: 16px; border-left: 4px solid var(--ink); border-right: 4px solid var(--ink); }
+.hero-stage__pause[aria-pressed="true"] .hero-stage__pause-icon { border: 0; background: var(--ink); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+
+/* the load sequence: headline 0.2 s, subline 0.6 s, CTA 0.9 s, the still settles over 2.4 s. Transform and opacity
+   only, everything ends by 2.6 s, then the text is calm. Without js nothing is hidden. The bubbles loop: each one
+   has its own start (--l), size (--s), speed (--t), delay (--d), sideways drift (--x1, --x2) and wobble (--w). */
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero-stage__image { animation: hero-settle 2.4s cubic-bezier(.2, .7, .2, 1) 0s both; }
+  .js .hero-stage__title { animation: hero-rise .7s cubic-bezier(.2, .7, .2, 1) .2s both; }
+  .js .hero-stage__subline { animation: hero-rise .6s cubic-bezier(.2, .7, .2, 1) .6s both; }
+  .js .hero-stage__actions { animation: hero-rise .6s cubic-bezier(.2, .7, .2, 1) .9s both; }
+  .js .hero-stage__bubbles { display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; contain: paint; container-type: size; }
+  .hero-stage__bubbles span { position: absolute; left: var(--l, 50%); bottom: calc(var(--s, 36px) * -1.2); width: calc(var(--s, 36px) * var(--k, 1)); aspect-ratio: 1; border: 1.5px solid var(--white); border-radius: 50%; opacity: 0; will-change: transform; animation: hero-bubble-rise var(--t, 18s) linear var(--d, 0s) infinite, hero-bubble-wobble var(--w, 3s) ease-in-out var(--d, 0s) infinite; }
+  .hero-stage__bubbles span::after { content: ""; position: absolute; top: 18%; left: 20%; width: 22%; height: 22%; border-radius: 50%; background: var(--white); opacity: .8; }
+  .hero-stage.is-still .hero-stage__bubbles span { animation-play-state: paused; }
+  .hero-stage__bubbles span:nth-child(1) { --l: 4%; --s: 30px; --t: 17s; --d: -3s; --x1: 26px; --x2: -14px; --w: 2.8s; }
+  .hero-stage__bubbles span:nth-child(2) { --l: 13%; --s: 52px; --t: 23s; --d: -15s; --x1: -30px; --x2: 22px; --w: 3.6s; }
+  .hero-stage__bubbles span:nth-child(3) { --l: 22%; --s: 18px; --t: 14s; --d: -9s; --x1: 18px; --x2: 40px; --w: 2.2s; }
+  .hero-stage__bubbles span:nth-child(4) { --l: 31%; --s: 40px; --t: 20s; --d: -1s; --x1: -22px; --x2: -48px; --w: 3.2s; }
+  .hero-stage__bubbles span:nth-child(5) { --l: 39%; --s: 24px; --t: 16s; --d: -12s; --x1: 34px; --x2: 6px; --w: 2.5s; }
+  .hero-stage__bubbles span:nth-child(6) { --l: 47%; --s: 62px; --t: 26s; --d: -20s; --x1: -16px; --x2: 30px; --w: 4.1s; }
+  .hero-stage__bubbles span:nth-child(7) { --l: 55%; --s: 22px; --t: 15s; --d: -6s; --x1: 28px; --x2: -26px; --w: 2.4s; }
+  .hero-stage__bubbles span:nth-child(8) { --l: 63%; --s: 46px; --t: 21s; --d: -17s; --x1: -36px; --x2: -8px; --w: 3.4s; }
+  .hero-stage__bubbles span:nth-child(9) { --l: 71%; --s: 28px; --t: 18s; --d: -4s; --x1: 20px; --x2: 52px; --w: 2.9s; }
+  .hero-stage__bubbles span:nth-child(10) { --l: 79%; --s: 36px; --t: 19s; --d: -11s; --x1: -24px; --x2: 12px; --w: 3.1s; }
+  .hero-stage__bubbles span:nth-child(11) { --l: 88%; --s: 20px; --t: 13s; --d: -8s; --x1: 14px; --x2: -34px; --w: 2.1s; }
+  .hero-stage__bubbles span:nth-child(12) { --l: 95%; --s: 44px; --t: 24s; --d: -19s; --x1: -28px; --x2: -60px; --w: 3.8s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-stage__pause { display: none; }
+}
+@keyframes hero-settle { from { transform: scale(1.06); } to { transform: none; } }
+@keyframes hero-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hero-rise { from { opacity: 0; transform: translateY(.4em); } to { opacity: 1; transform: none; } }
+@keyframes hero-bubble-rise {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  8% { opacity: .9; }
+  50% { transform: translate3d(var(--x1, 20px), -55cqh, 0); }
+  85% { opacity: .75; }
+  100% { transform: translate3d(var(--x2, -20px), -112cqh, 0); opacity: 0; }
+}
+@keyframes hero-bubble-wobble { 0%, 100% { scale: 1 1; } 50% { scale: 1.06 .94; } }
+
+@media (max-width: 1100px) {
+  .hero-stage__intro { grid-column: 1 / 9; }
+  .hero-stage__image { object-position: 55% 50%; }
+}
+
+/* phone: the headline stands in the pink sky of the tall photo, the jars below it, the bubbles fly over the photo
+   only (white rings on white would vanish), then subline and button on white */
+@media (max-width: 760px) {
+  .hero-stage { grid-template-columns: var(--gutter) minmax(0, 1fr) var(--gutter); column-gap: 0; align-content: start; min-height: 0; padding: 0 0 32px; }
+  .hero-stage__media { position: relative; inset: auto; grid-row: 1; grid-column: 1 / -1; aspect-ratio: 390 / 450; }
+  .hero-stage__image { object-position: 50% 100%; }
+  .hero-stage__intro { display: contents; }
+  .hero-stage__head { grid-row: 1; grid-column: 2; align-self: start; position: relative; z-index: 3; padding-top: 22px; }
+  .hero-stage__subline { grid-row: 2; grid-column: 2; margin-top: 18px; }
+  .hero-stage__actions { grid-row: 3; grid-column: 2; margin-top: 16px; }
+  .hero-stage__actions .button { flex: 1 1 auto; }
+  .hero-stage__proof { grid-row: 4; grid-column: 2; margin-top: 14px; }
+  .hero-stage__certificates { grid-row: 5; grid-column: 2; margin-top: 14px; }
+  .hero-stage__pause { position: relative; right: auto; bottom: auto; grid-row: 1; grid-column: 2; justify-self: end; align-self: end; margin-bottom: 12px; }
+  .js .hero-stage__bubbles { bottom: auto; height: calc(100vw * 450 / 390); --k: .75; }
+}
+@media (max-width: 360px) {
+  /* a little more sky (4:5, the ratio of the tall photo) so a two-line headline stays clear of the jars */
+  .hero-stage__media { aspect-ratio: 4 / 5; }
+  .js .hero-stage__bubbles { height: calc(100vw * 5 / 4); }
+}

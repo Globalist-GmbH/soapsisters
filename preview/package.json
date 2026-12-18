@@ -1,0 +1,7 @@
+{
+  "name": "soapsister-preview",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test --test-timeout=15000 test/*.test.mjs", "start": "node server.mjs" },
+  "dependencies": { "liquidjs": "^10.0.0" }
+}

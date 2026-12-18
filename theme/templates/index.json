@@ -1,0 +1,297 @@
+{
+  "sections": {
+    "hero2": {
+      "type": "hero-scene",
+      "settings": {}
+    },
+    "shop": {
+      "type": "home-shop",
+      "settings": {
+        "collection": "duschmousse",
+        "heading": "Unsere Düfte",
+        "text": "",
+        "photo_handles": "duschmousse-lollipop,duschmousse-coconut,duschmousse-marshmallow",
+        "anchor": "sorten",
+        "alias": "shop",
+        "next_label": "So fühlt sich die Mousse an",
+        "next_link": "#so-gehts"
+      }
+    },
+    "film": {
+      "type": "home-film",
+      "settings": {
+        "heading": "So fühlt es sich an",
+        "text": "Etwas Mousse nehmen, mit dem nassen Netzschwamm aufschäumen, abspülen.",
+        "next_label": "Mit Schwamm und Ente: das Feelgood-Set",
+        "next_link": "#zubehoer",
+        "anchor": "so-gehts"
+      },
+      "blocks": {
+        "c0": {
+          "type": "still",
+          "settings": {
+            "verb": "Nehmen",
+            "image": "photo-howto-1-1200.webp"
+          }
+        },
+        "c1": {
+          "type": "still",
+          "settings": {
+            "verb": "Aufschäumen",
+            "image": "photo-howto-2-1200.webp"
+          }
+        },
+        "c2": {
+          "type": "still",
+          "settings": {
+            "verb": "Abspülen",
+            "image": "photo-howto-3-1200.webp"
+          }
+        }
+      },
+      "block_order": [
+        "c0",
+        "c1",
+        "c2"
+      ]
+    },
+    "set": {
+      "type": "home-set",
+      "settings": {
+        "heading": "Das Feelgood-Set",
+        "text": "Duschmousse, Netzschwamm und Badeente in den Farben deiner Sorte.",
+        "next_label": "Mehr aus der Soapsister-Welt",
+        "next_link": "#galerie"
+      },
+      "blocks": {
+        "lollipop": {
+          "type": "set",
+          "settings": {
+            "name": "Lollipop",
+            "colour": "pink",
+            "mousse": "duschmousse-lollipop",
+            "sponge": "netzschwamm-rosa",
+            "duck": "badeente-rosa",
+            "photo": "photo-set-lollipop",
+            "alt": "Feelgood-Set Lollipop: Tiegel, rosa Badeente und rosa Netzschwamm auf drei rosa Podesten",
+            "set_product": "feelgood-set-lollipop"
+          }
+        },
+        "coconut": {
+          "type": "set",
+          "settings": {
+            "name": "Coconut",
+            "colour": "grey",
+            "mousse": "duschmousse-coconut",
+            "sponge": "netzschwamm-weiss",
+            "duck": "badeente-weiss",
+            "photo": "photo-set-coconut",
+            "alt": "Feelgood-Set Coconut: Tiegel, weiße Badeente und weißer Netzschwamm auf drei cremefarbenen Podesten",
+            "set_product": "feelgood-set-coconut"
+          }
+        },
+        "marshmallow": {
+          "type": "set",
+          "settings": {
+            "name": "Marshmallow",
+            "colour": "blue",
+            "mousse": "duschmousse-marshmallow",
+            "sponge": "netzschwamm-blau",
+            "duck": "badeente-blau",
+            "photo": "photo-set-marshmallow",
+            "alt": "Feelgood-Set Marshmallow: Tiegel, blaue Badeente und blauer Netzschwamm auf drei hellblauen Podesten",
+            "set_product": "feelgood-set-marshmallow"
+          }
+        }
+      },
+      "block_order": [
+        "lollipop",
+        "coconut",
+        "marshmallow"
+      ]
+    },
+    "gallery": {
+      "type": "home-gallery",
+      "settings": {
+        "heading": "Rosa, Weiß und Blau",
+        "text": "",
+        "next_label": "Wer hinter Soapsister steht",
+        "next_link": "#ueber-uns",
+        "anchor": "galerie"
+      },
+      "blocks": {
+        "g0": {
+          "type": "photo",
+          "settings": {
+            "shape": "wide",
+            "asset": "photo-bath-wide",
+            "widths": "1400,2400",
+            "width": 2400,
+            "height": 1340,
+            "alt": "Drei Duschmousse-Tiegel auf einer weißen Steinablage in einer rosa gefliesten Duschnische"
+          }
+        },
+        "g1": {
+          "type": "photo",
+          "settings": {
+            "shape": "tall",
+            "asset": "photo-texture-marshmallow",
+            "widths": "1600",
+            "width": 1600,
+            "height": 2000,
+            "alt": "Nahaufnahme der aufgeschlagenen Mousse in Eisblau mit feinen Luftblasen"
+          }
+        },
+        "g2": {
+          "type": "photo",
+          "settings": {
+            "shape": "tall",
+            "asset": "photo-hand-coconut",
+            "widths": "1600",
+            "width": 1600,
+            "height": 2000,
+            "alt": "Offene Hand mit weißem Schaum vor hellen Fliesen, daneben der weiße Netzschwamm"
+          }
+        },
+        "g3": {
+          "type": "photo",
+          "settings": {
+            "shape": "tall",
+            "asset": "photo-hand-lollipop",
+            "widths": "1600",
+            "width": 1600,
+            "height": 2000,
+            "alt": "Offene Hand mit einer kleinen Schaumwolke vor rosa Fliesen, daneben der rosa Netzschwamm"
+          }
+        },
+        "g4": {
+          "type": "photo",
+          "settings": {
+            "shape": "wide",
+            "asset": "photo-tub",
+            "widths": "1800",
+            "width": 1800,
+            "height": 1200,
+            "alt": "Drei Badeenten und drei Netzschwämme in Rosa, Weiß und Blau auf dem Rand einer Schaumbadewanne"
+          }
+        },
+        "g5": {
+          "type": "photo",
+          "settings": {
+            "shape": "tall",
+            "asset": "photo-texture-coconut",
+            "widths": "1600",
+            "width": 1600,
+            "height": 2000,
+            "alt": "Nahaufnahme der aufgeschlagenen Mousse in hellem Grauweiß mit feinen Luftblasen"
+          }
+        }
+      },
+      "block_order": [
+        "g0",
+        "g1",
+        "g2",
+        "g3",
+        "g4",
+        "g5"
+      ]
+    },
+    "brand": {
+      "type": "home-brand",
+      "settings": {
+        "heading": "Soapsister",
+        "heading_lang": "",
+        "claim": "For skin, soul and sisterhood.",
+        "number": "",
+        "number_text": "",
+        "text": "Soapsister ist eine neue Marke für Duschmousse, gegründet von Veronika Löwen.",
+        "billboard_asset": "ci-billboard-1400.webp",
+        "billboard_asset_large": "ci-billboard-2400.webp",
+        "billboard_alt": "Plakatwand mit dem SOAP SISTER Logo, davor eine rosa Wolke am blauen Himmel",
+        "email": "hello@soapsister.de",
+        "next_label": "Fragen vor der Bestellung",
+        "next_link": "#fragen",
+        "anchor": "ueber-uns"
+      }
+    },
+    "faq": {
+      "type": "home-faq",
+      "settings": {
+        "title": "Bevor du bestellst",
+        "email": "hello@soapsister.de",
+        "anchor": "fragen"
+      },
+      "blocks": {
+        "q5": {
+          "type": "qa",
+          "settings": {
+            "question": "Was ist drin?",
+            "answer": "Die Basis ist für alle Sorten gleich. Die vollständige Liste je Sorte steht auf der Produktseite der Sorte unter Inhaltsstoffe."
+          }
+        },
+        "q0": {
+          "type": "qa",
+          "settings": {
+            "question": "Wie lange dauert die Lieferung?",
+            "answer": "Die Lieferzeit innerhalb Deutschlands beträgt 1 bis 3 Werktage mit DHL."
+          }
+        },
+        "q1": {
+          "type": "qa",
+          "settings": {
+            "question": "Was kostet der Versand?",
+            "answer": "Die Versandkosten findest du unter Versand und Zahlung und siehst sie vor dem Bezahlen im Checkout."
+          }
+        },
+        "q2": {
+          "type": "qa",
+          "settings": {
+            "question": "Kann ich etwas zurückschicken?",
+            "answer": "Du hast 14 Tage Widerrufsrecht ab Erhalt. Details stehen in der Widerrufsbelehrung."
+          }
+        },
+        "q6": {
+          "type": "qa",
+          "settings": {
+            "question": "Wie kann ich bezahlen?",
+            "answer": "Welche Zahlarten es gibt, siehst du unter Versand und Zahlung und vor dem Bezahlen im Checkout."
+          }
+        },
+        "q7": {
+          "type": "qa",
+          "settings": {
+            "question": "Kann man die Mousse essen?",
+            "answer": "Nein. Sie riecht süß, ist aber ein Kosmetikprodukt zum Duschen und nicht zum Verzehr geeignet. Bitte außerhalb der Reichweite von Kindern aufbewahren."
+          }
+        }
+      },
+      "block_order": [
+        "q5",
+        "q0",
+        "q1",
+        "q2",
+        "q6",
+        "q7"
+      ]
+    },
+    "signup": {
+      "type": "signup",
+      "settings": {
+        "title": "Neue Düfte zuerst",
+        "text": "Wir schreiben dir, wenn eine neue Sorte kommt oder eine ausverkaufte wieder da ist.",
+        "conditions": "",
+        "button": "Eintragen"
+      }
+    }
+  },
+  "order": [
+    "hero2",
+    "shop",
+    "film",
+    "set",
+    "gallery",
+    "brand",
+    "faq",
+    "signup"
+  ]
+}

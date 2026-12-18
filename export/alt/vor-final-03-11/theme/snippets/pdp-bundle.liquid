@@ -1,0 +1,88 @@
+{%- comment -%}
+  Set-Block nach CI S. 10 (Feelgood-Set: Tiegel + Schwamm + Ente in einer Sorte).
+  Das aktuelle Produkt ist dabei, die passenden Artikel in derselben Farbe sind vorausgewählt.
+  Ein Button legt alles über items[n] in den Warenkorb. pdp.js hält die Indizes lückenlos, rechnet
+  die Summe neu und lässt das aktuelle Produkt weg, wenn es schon im Warenkorb liegt.
+  Kein eigener Set-Preis und keine Ersparnis, solange das Set nicht als Artikel definiert ist (facts.md).
+  Erwartet: product, variant, form_id, handles (Komma-Liste), heading, text, colour, button_label, theme_photos.
+  Optional: hide_lineup (true, wenn daneben das Set-Foto steht, das alle drei zeigt).
+{%- endcomment -%}
+{%- liquid
+  assign extra_handles = handles | split: ','
+  assign total = 0
+  if variant.available
+    assign total = variant.price
+  endif
+  assign n = 1
+  assign base_ids = product.variants | map: 'id' | join: ','
+  assign short_names = ''
+  for handle in extra_handles
+    if handle == blank
+      continue
+    endif
+    if handle contains 'schwamm'
+      assign short_names = short_names | append: 'Schwamm,'
+    elsif handle contains 'ente'
+      assign short_names = short_names | append: 'Ente,'
+    else
+      assign short_names = short_names | append: 'Mousse,'
+    endif
+  endfor
+  assign label_without = short_names | split: ',' | join: ' und ' | append: ' dazu'
+-%}
+<div class="pdp-bundle pdp-bundle--{{ colour }}" data-pdp-bundle data-base-variants="{{ base_ids }}" data-label="{{ button_label | escape }}" data-label-without="{{ label_without | escape }}">
+  <h2 class="pdp-bundle__title" id="{{ form_id }}-title">{{ heading }}</h2>
+  {%- if text != blank -%}<p class="pdp-bundle__text">{{ text }}</p>{%- endif -%}
+  {%- unless hide_lineup -%}
+  <div class="pdp-bundle__lineup" aria-hidden="true">
+    {%- render 'pdp-thumb', item: product, theme_photos: theme_photos, cls: 'pdp-bundle__pic', size: 160 -%}
+    {%- for handle in extra_handles -%}
+      {%- assign item = all_products[handle] -%}
+      {%- if item == blank -%}{%- continue -%}{%- endif -%}
+      <span class="pdp-bundle__plus">+</span>
+      {%- render 'pdp-thumb', item: item, theme_photos: theme_photos, cls: 'pdp-bundle__pic', size: 160 -%}
+    {%- endfor -%}
+  </div>
+  {%- endunless -%}
+  {%- form 'product', product, id: form_id, class: 'pdp-bundle__form' -%}
+    <ul class="pdp-bundle__list" role="list" aria-labelledby="{{ form_id }}-title">
+      <li class="pdp-bundle__row pdp-bundle__row--fixed">
+        <span class="pdp-bundle__mark" aria-hidden="true">&#10003;</span>
+        <span class="pdp-bundle__name">
+          {{ product.title }}{% unless product.has_only_default_variant %} <span class="pdp-bundle__variant" data-bundle-base-title>{{ variant.title }}</span>{% endunless %}
+          <span class="pdp-bundle__note" data-bundle-base-note>Ist immer dabei</span>
+        </span>
+        <span class="pdp-bundle__price"><span data-bundle-base-price>{{ variant.price | money }}</span> <span data-bundle-base-unit>{%- render 'unit-price', variant: variant -%}</span></span>
+        <input type="hidden" name="items[0][id]" value="{{ variant.id }}" data-bundle-base data-price="{{ variant.price }}">
+        <input type="hidden" name="items[0][quantity]" value="1" data-bundle-base-qty>
+      </li>
+      {%- for handle in extra_handles -%}
+        {%- assign item = all_products[handle] -%}
+        {%- if item == blank -%}{%- continue -%}{%- endif -%}
+        {%- assign iv = item.selected_or_first_available_variant -%}
+        {%- assign check_id = form_id | append: '-' | append: iv.id -%}
+        <li class="pdp-bundle__row">
+          {%- if iv.available -%}
+            <input class="pdp-bundle__check visually-hidden" type="checkbox" id="{{ check_id }}" name="items[{{ n }}][id]" value="{{ iv.id }}" data-price="{{ iv.price }}" data-bundle-item checked>
+            <input type="hidden" name="items[{{ n }}][quantity]" value="1" data-bundle-qty>
+            {%- assign total = total | plus: iv.price -%}
+            {%- assign n = n | plus: 1 -%}
+          {%- else -%}
+            <input class="pdp-bundle__check visually-hidden" type="checkbox" id="{{ check_id }}" disabled>
+          {%- endif -%}
+          <label class="pdp-bundle__label" for="{{ check_id }}">
+            <span class="pdp-bundle__box" aria-hidden="true"></span>
+            <span class="pdp-bundle__name">{{ item.title }}{% unless item.has_only_default_variant %} <span class="pdp-bundle__variant">{{ iv.title }}</span>{% endunless %}{% unless iv.available %} <span class="pdp-bundle__note">ausverkauft</span>{% endunless %}</span>
+            <span class="pdp-bundle__price">{{ iv.price | money }} {% render 'unit-price', variant: iv %}</span>
+          </label>
+          <a class="pdp-bundle__more" href="{{ item.url }}">Ansehen<span class="visually-hidden">: {{ item.title }}</span></a>
+        </li>
+      {%- endfor -%}
+    </ul>
+    <div class="pdp-bundle__foot">
+      <p class="pdp-bundle__total t-subline t-bold" aria-live="polite" aria-atomic="true"><span>Zusammen</span> <strong data-bundle-total>{{ total | money }}</strong></p>
+      {%- render 'tax-note' -%}
+    </div>
+    <button class="button pdp-bundle__add" type="submit" data-bundle-add{% unless variant.available %} disabled{% endunless %}>{{ button_label }}</button>
+  {%- endform -%}
+</div>

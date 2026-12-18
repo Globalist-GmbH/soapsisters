@@ -1,0 +1,61 @@
+<section class="page account" aria-labelledby="AccountTitle-{{ section.id }}">
+  <header class="page__head account__head">
+    <h1 class="page__title" id="AccountTitle-{{ section.id }}">Dein Konto</h1>
+    <p class="page__lead">Hallo {{ customer.first_name | default: customer.name }}. <a class="page-link" href="{{ routes.account_logout_url | default: '/account/logout' }}">Abmelden</a></p>
+  </header>
+
+  <div class="account__grid">
+    <div class="account__orders">
+      <h2 class="page__subtitle">Bestellungen</h2>
+      {%- paginate customer.orders by 20 -%}
+        {%- if customer.orders.size > 0 -%}
+          <div class="page-table-wrap">
+            <table class="page-table">
+              <thead>
+                <tr>
+                  <th scope="col">Bestellung</th>
+                  <th scope="col">Datum</th>
+                  <th scope="col">Zahlung</th>
+                  <th scope="col">Versand</th>
+                  <th scope="col">Summe</th>
+                </tr>
+              </thead>
+              <tbody>
+                {%- for order in customer.orders -%}
+                  <tr>
+                    <th scope="row"><a href="{{ order.customer_url }}">{{ order.name }}</a></th>
+                    <td><time datetime="{{ order.created_at | date: '%Y-%m-%d' }}">{{ order.created_at | date: '%d.%m.%Y' }}</time></td>
+                    <td>{{ order.financial_status_label }}</td>
+                    <td>{{ order.fulfillment_status_label }}</td>
+                    <td>{{ order.total_price | money }}</td>
+                  </tr>
+                {%- endfor -%}
+              </tbody>
+            </table>
+          </div>
+          {%- render 'page-pagination', paginate: paginate -%}
+        {%- else -%}
+          <p>Du hast noch nichts bestellt.</p>
+          <a class="button" href="{{ routes.collections_url }}">Zum Shop</a>
+        {%- endif -%}
+      {%- endpaginate -%}
+    </div>
+
+    <div class="account__address">
+      <h2 class="page__subtitle">Adresse</h2>
+      {%- if customer.default_address -%}
+        <address class="page-address">{{ customer.default_address | format_address }}</address>
+      {%- else -%}
+        <p>Noch keine Adresse gespeichert.</p>
+      {%- endif -%}
+      <a class="page-link" href="{{ routes.account_addresses_url | default: '/account/addresses' }}">Adressen verwalten ({{ customer.addresses_count }})</a>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Konto",
+  "settings": []
+}
+{% endschema %}

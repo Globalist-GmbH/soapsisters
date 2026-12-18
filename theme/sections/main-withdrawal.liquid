@@ -1,0 +1,52 @@
+{%- comment -%}
+  Online-Widerrufsfunktion (Widerrufsbutton) als Kontaktformular.
+  ACHTUNG: Texte, Pflichtfelder und Ablauf müssen vor dem Livegang von einer Anwältin oder einem
+  Anwalt geprüft werden (Widerrufsfunktion nach Richtlinie (EU) 2023/2673 und deutscher Umsetzung). Die Eingangsbestätigung per E-Mail muss
+  im Shop-Backend eingerichtet sein, das Kontaktformular allein verschickt sie nicht an die Kundin.
+{%- endcomment -%}
+<section class="page page--narrow withdrawal" aria-labelledby="WithdrawalTitle-{{ section.id }}">
+  <h1 class="page__title" id="WithdrawalTitle-{{ section.id }}">{{ page.title | default: section.settings.heading }}</h1>
+
+  {%- form 'contact', class: 'page-form withdrawal__form' -%}
+    {%- if form.posted_successfully? -%}
+      <p class="page-form__success" role="status" tabindex="-1" id="WithdrawalSuccess">{{ section.settings.success_text }}</p>
+    {%- else -%}
+      {%- if section.settings.intro != blank -%}
+        <div class="rte withdrawal__intro">{{ section.settings.intro }}</div>
+      {%- endif -%}
+      {%- if page.content != blank -%}
+        <div class="rte withdrawal__intro">{{ page.content }}</div>
+      {%- endif -%}
+      {%- render 'page-form-errors', errors: form.errors, id: 'WithdrawalErrors' -%}
+      {%- capture err -%}{%- if form.errors %} aria-invalid="true" aria-describedby="WithdrawalErrors"{% endif -%}{%- endcapture -%}
+      <input type="hidden" name="contact[subject]" value="Widerruf">
+      <label class="page-form__label" for="WithdrawalName">Name</label>
+      <input class="page-input" type="text" id="WithdrawalName" name="contact[name]" autocomplete="name" required{{ err }}>
+      <label class="page-form__label" for="WithdrawalEmail">E-Mail</label>
+      <input class="page-input" type="email" id="WithdrawalEmail" name="contact[email]" autocomplete="email" autocapitalize="off" spellcheck="false" required{{ err }}>
+      <label class="page-form__label" for="WithdrawalOrder">Bestellnummer</label>
+      <input class="page-input" type="text" id="WithdrawalOrder" name="contact[Bestellnummer]" required aria-describedby="WithdrawalOrderHint"{% if form.errors %} aria-invalid="true"{% endif %}>
+      <p class="page-form__hint" id="WithdrawalOrderHint">Steht in deiner Bestellbestätigung, zum Beispiel #1001.</p>
+      <label class="page-form__label" for="WithdrawalMessage">Nachricht (optional)</label>
+      <textarea class="page-input page-input--area" id="WithdrawalMessage" name="contact[body]" rows="5"></textarea>
+      <button class="button" type="submit">Widerruf bestätigen</button>
+    {%- endif -%}
+  {%- endform -%}
+</section>
+
+{% schema %}
+{
+  "name": "Widerruf",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Überschrift, falls die Seite keinen Titel hat", "default": "Vertrag widerrufen" },
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "Einleitung",
+      "default": "<p>Hier kannst du deinen Kaufvertrag online widerrufen. Gib deinen Namen, deine E-Mail-Adresse und die Bestellnummer an und bestätige den Widerruf.</p>",
+      "info": "Vor dem Livegang anwaltlich prüfen lassen."
+    },
+    { "type": "text", "id": "success_text", "label": "Text nach dem Absenden", "default": "Wir haben deinen Widerruf erhalten. Die Eingangsbestätigung schicken wir dir per E-Mail." }
+  ]
+}
+{% endschema %}

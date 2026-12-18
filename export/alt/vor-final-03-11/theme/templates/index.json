@@ -1,0 +1,276 @@
+{
+  "sections": {
+    "hero2": {
+      "type": "hero-product",
+      "settings": {
+        "collection": "duschmousse",
+        "secondary_label": "So geht's"
+      }
+    },
+    "usp": {
+      "type": "usp-bar",
+      "settings": {},
+      "blocks": {
+        "u0": {
+          "type": "item",
+          "settings": {
+            "text": "Mit Aloe Vera und Mandelöl"
+          }
+        },
+        "u1": {
+          "type": "item",
+          "settings": {
+            "text": "Abgefüllt in Franken"
+          }
+        },
+        "u2": {
+          "type": "item",
+          "settings": {
+            "text": "Drei Düfte, zwei Größen"
+          }
+        },
+        "u3": {
+          "type": "item",
+          "settings": {
+            "text": "Lieferzeit in Deutschland 1 bis 3 Werktage mit DHL"
+          }
+        }
+      },
+      "block_order": [
+        "u0",
+        "u1",
+        "u2",
+        "u3"
+      ]
+    },
+    "shop": {
+      "type": "product-shop",
+      "settings": {
+        "collection": "duschmousse"
+      }
+    },
+    "howto": {
+      "type": "how-to",
+      "settings": {},
+      "blocks": {
+        "s0": {
+          "type": "step",
+          "settings": {
+            "verb": "Nehmen",
+            "text": "Nimm etwas Mousse aus dem Tiegel."
+          }
+        },
+        "s1": {
+          "type": "step",
+          "settings": {
+            "verb": "Aufschäumen",
+            "text": "Für den extra Fluff mit dem nassen Netzschwamm aufschäumen."
+          }
+        },
+        "s2": {
+          "type": "step",
+          "settings": {
+            "verb": "Abspülen",
+            "text": "Spül den Schaum gründlich ab."
+          }
+        }
+      },
+      "block_order": [
+        "s0",
+        "s1",
+        "s2"
+      ]
+    },
+    "feelgood": {
+      "type": "feelgood",
+      "settings": {},
+      "blocks": {
+        "lollipop": {
+          "type": "set",
+          "settings": {
+            "name": "Lollipop",
+            "colour": "pink",
+            "jar_asset": "jar-cut-lollipop.webp",
+            "sponge": "schwamm-rosa",
+            "duck": "ente-rosa",
+            "mousse": "lollipop"
+          }
+        },
+        "coconut": {
+          "type": "set",
+          "settings": {
+            "name": "Coconut",
+            "colour": "grey",
+            "jar_asset": "jar-cut-coconut.webp",
+            "sponge": "schwamm-weiss",
+            "duck": "ente-weiss",
+            "mousse": "coconut"
+          }
+        },
+        "marshmallow": {
+          "type": "set",
+          "settings": {
+            "name": "Marshmallow",
+            "colour": "blue",
+            "jar_asset": "jar-cut-marshmallow.webp",
+            "sponge": "schwamm-blau",
+            "duck": "ente-blau",
+            "mousse": "marshmallow"
+          }
+        }
+      },
+      "block_order": [
+        "lollipop",
+        "coconut",
+        "marshmallow"
+      ]
+    },
+    "ingredients": {
+      "type": "ingredients",
+      "settings": { "note": "" },
+      "blocks": {
+        "a0": {
+          "type": "active",
+          "settings": {
+            "name": "Aloe-Vera-Saft",
+            "inci_name": "Aloe Barbadensis Leaf Juice"
+          }
+        },
+        "a1": {
+          "type": "active",
+          "settings": {
+            "name": "Mandelöl",
+            "inci_name": "Prunus Amygdalus Dulcis Oil"
+          }
+        },
+        "i0": {
+          "type": "inci",
+          "settings": {
+            "name": "Lollipop: alle Inhaltsstoffe",
+            "inci": "Aqua, Glycerin, Sorbitol, Sodium Cocoyl Isethionate, Disodium Lauryl Sulfosuccinate, Maris Sal, Parfum, Aloe Barbadensis Leaf Juice, Phenoxyethanol, Prunus Amygdalus Dulcis Oil, Ethylhexylglycerin, Tetrasodium EDTA, Potassium Sorbate, Sodium Benzoate, CI 16255"
+          }
+        },
+        "i1": {
+          "type": "inci",
+          "settings": {
+            "name": "Coconut: alle Inhaltsstoffe",
+            "inci": "Aqua, Glycerin, Sorbitol, Sodium Cocoyl Isethionate, Disodium Lauryl Sulfosuccinate, Maris Sal, Parfum, Aloe Barbadensis Leaf Juice, Phenoxyethanol, Prunus Amygdalus Dulcis Oil, Ethylhexylglycerin, Tetrasodium EDTA, Potassium Sorbate, Sodium Benzoate, Vanillin, Linalool, Coumarin, Tetramethyl Acetyloctahydronaphthalenes, Alpha Isomethyl Ionone, Citrus Aurantium Peel Oil"
+          }
+        },
+        "i2": {
+          "type": "inci",
+          "settings": {
+            "name": "Marshmallow: alle Inhaltsstoffe",
+            "inci": "Aqua, Glycerin, Sorbitol, Sodium Cocoyl Isethionate, Disodium Lauryl Sulfosuccinate, Maris Sal, Parfum, Aloe Barbadensis Leaf Juice, Phenoxyethanol, Prunus Amygdalus Dulcis Oil, Ethylhexylglycerin, Tetrasodium EDTA, Potassium Sorbate, Sodium Benzoate, Limonene, Citral, Citrus Limon Peel Oil, Citrus Aurantium Peel Oil, Pinene, Coumarin, CI 42090"
+          }
+        }
+      },
+      "block_order": [
+        "a0",
+        "a1",
+        "i0",
+        "i1",
+        "i2"
+      ]
+    },
+    "brand": {
+      "type": "brand-story",
+      "settings": {
+        "lead": "Veronika Löwen hat Soapsister in München gegründet.",
+        "more": ""
+      }
+    },
+    "faq": {
+      "type": "faq",
+      "settings": {},
+      "blocks": {
+        "q0": {
+          "type": "qa",
+          "settings": {
+            "question": "Wie lange dauert die Lieferung?",
+            "answer": "Die Lieferzeit innerhalb Deutschlands beträgt 1 bis 3 Werktage mit DHL."
+          }
+        },
+        "q1": {
+          "type": "qa",
+          "settings": {
+            "question": "Was kostet der Versand?",
+            "answer": "Die Versandkosten findest du unter Versand und Zahlung und siehst sie vor dem Bezahlen im Checkout."
+          }
+        },
+        "q2": {
+          "type": "qa",
+          "settings": {
+            "question": "Kann ich etwas zurückschicken?",
+            "answer": "Du hast 14 Tage Widerrufsrecht ab Erhalt. Details stehen in der Widerrufsbelehrung."
+          }
+        },
+        "q3": {
+          "type": "qa",
+          "settings": {
+            "question": "Wie benutze ich die Mousse?",
+            "answer": "Nimm etwas Mousse aus dem Tiegel, schäum sie mit dem nassen Netzschwamm auf und spül sie gründlich ab."
+          }
+        },
+        "q4": {
+          "type": "qa",
+          "settings": {
+            "question": "Welche Größen gibt es?",
+            "answer": "Jede Sorte gibt es im Tiegel mit 250 g und mit 75 g. Zum Ausprobieren passt der kleine Tiegel."
+          }
+        },
+        "q5": {
+          "type": "qa",
+          "settings": {
+            "question": "Was ist drin?",
+            "answer": "Die Basis ist für alle Sorten gleich, mit Aloe Vera und Mandelöl. Die vollständige Liste findest du oben bei den Inhaltsstoffen."
+          }
+        },
+        "q6": {
+          "type": "qa",
+          "settings": {
+            "question": "Wie kann ich bezahlen?",
+            "answer": "Welche Zahlarten es gibt, siehst du unter Versand und Zahlung und vor dem Bezahlen im Checkout."
+          }
+        },
+        "q7": {
+          "type": "qa",
+          "settings": {
+            "question": "Kann man die Mousse essen?",
+            "answer": "Nein. Sie riecht süß, ist aber ein Kosmetikprodukt zum Duschen und nicht zum Verzehr geeignet. Bitte außerhalb der Reichweite von Kindern aufbewahren."
+          }
+        }
+      },
+      "block_order": [
+        "q0",
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "q7"
+      ]
+    },
+    "signup": {
+      "type": "signup",
+      "settings": {
+        "title": "Neue Düfte zuerst",
+        "text": "Wir schreiben dir, wenn eine neue Sorte kommt oder eine ausverkaufte wieder da ist.",
+        "conditions": "",
+        "button": "Eintragen"
+      }
+    }
+  },
+  "order": [
+    "hero2",
+    "usp",
+    "shop",
+    "howto",
+    "feelgood",
+    "ingredients",
+    "brand",
+    "faq",
+    "signup"
+  ]
+}

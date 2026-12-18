@@ -1,0 +1,455 @@
+{%- liquid
+  assign current = product.selected_or_first_available_variant
+  assign scent = product.metafields.soapsister.scent.value
+  assign inci = product.metafields.soapsister.inci.value
+  assign hersteller = product.metafields.soapsister.hersteller.value
+  assign warnhinweis = product.metafields.soapsister.warnhinweis.value
+  assign lead_meta = product.metafields.soapsister.lead.value
+  assign masse = product.metafields.soapsister.masse.value
+  assign colour = product.metafields.soapsister.colour.value | default: 'grey' | handleize
+  case colour
+    when 'pink'
+      assign colour_name = 'Rosa'
+    when 'blue'
+      assign colour_name = 'Blau'
+    else
+      assign colour = 'grey'
+      assign colour_name = 'Weiß'
+  endcase
+  assign theme_photos = section.settings.theme_photos
+  assign sid = section.id
+  assign product_form_id = 'ProductForm-' | append: sid
+-%}
+{%- capture kind -%}{%- render 'pdp-kind', product: product -%}{%- endcapture -%}
+{%- liquid
+  assign kind = kind | strip
+  assign is_mousse = false
+  if kind == 'mousse'
+    assign is_mousse = true
+  endif
+
+  assign set_mousse = nil
+  assign set_sponge = nil
+  assign set_duck = nil
+  if is_mousse
+    assign set_mousse = product
+  endif
+  for item in collections['duschmousse'].products
+    assign c = item.metafields.soapsister.colour.value | default: 'grey' | handleize
+    if c == colour and set_mousse == nil
+      assign set_mousse = item
+    endif
+  endfor
+  for item in collections['zubehoer'].products
+    assign c = item.metafields.soapsister.colour.value | default: 'grey' | handleize
+    if c != colour
+      continue
+    endif
+    if item.handle == product.handle
+      if kind == 'sponge'
+        assign set_sponge = item
+      elsif kind == 'duck'
+        assign set_duck = item
+      endif
+      continue
+    endif
+    if item.handle contains 'schwamm' and set_sponge == nil
+      assign set_sponge = item
+    elsif item.handle contains 'ente' and set_duck == nil
+      assign set_duck = item
+    endif
+  endfor
+
+  assign short_title = product.title | remove_first: 'Duschmousse '
+  assign threshold = section.settings.free_shipping_threshold | default: settings.free_shipping_threshold
+  assign shipping_url = shop.shipping_policy.url | default: '/policies/shipping-policy'
+  assign refund_url = shop.refund_policy.url | default: '/policies/refund-policy'
+
+  if lead_meta != blank
+    assign lead = lead_meta
+  elsif is_mousse
+    assign lead = section.settings.mousse_lead
+  elsif kind == 'sponge'
+    assign lead = section.settings.sponge_lead
+  elsif kind == 'duck'
+    assign lead = section.settings.duck_lead
+  endif
+-%}
+{%- liquid
+  if section.settings.tax_note != blank
+    assign sticky_tax = section.settings.tax_note | replace: '[Versand]', 'Versand'
+  else
+    assign tax_link = settings.tax_note_link | default: 'Versand'
+    assign sticky_tax = settings.tax_note | default: 'inkl. MwSt., zzgl.' | append: ' ' | append: tax_link
+  endif
+-%}
+{%- capture unit_label -%}{%- render 'unit-price', variant: current -%}{%- endcapture -%}
+{%- comment -%}
+  Kaufbox nach Kundenfeedback 03.11.2026 ("viel zu überladen, das muss cleaner"): Name, eine Duftzeile (Zubehör: ein Satz),
+  Sorte, Preis mit Grundpreis und Steuerhinweis, Größe, ein Button, darunter Direkt zur Kasse (03.11.2026), höchstens drei kurze Vertrauenszeilen.
+  Alles andere steht einmal in den Akkordeons darunter. Das Set steht einmal, in der eigenen Sektion pdp-set.
+{%- endcomment -%}
+{%- liquid
+  if inci == blank and is_mousse
+    case colour
+      when 'pink'
+        assign inci = section.settings.inci_pink
+      when 'blue'
+        assign inci = section.settings.inci_blue
+      else
+        assign inci = section.settings.inci_grey
+    endcase
+  endif
+  assign inci = inci | replace: 'Lauryl -Sulfosuccinate', 'Lauryl Sulfosuccinate'
+
+  assign trust = ''
+  if section.settings.delivery_text != blank and product.available
+    assign trust = trust | append: section.settings.delivery_text | append: '##'
+  endif
+  if is_mousse
+    if section.settings.fact_1 != blank
+      assign trust = trust | append: section.settings.fact_1 | append: '##'
+    endif
+    if section.settings.fact_2 != blank
+      assign trust = trust | append: section.settings.fact_2 | append: '##'
+    endif
+    if section.settings.fact_3 != blank
+      assign trust = trust | append: section.settings.fact_3 | append: '##'
+    endif
+  elsif masse != blank
+    if masse contains 'cm'
+      assign masse_label = 'Größe'
+    else
+      assign masse_label = 'Gewicht'
+    endif
+    assign trust = trust | append: masse_label | append: ' <span class="t-unit">' | append: masse | append: '</span>##'
+  endif
+  assign trust_list = trust | split: '##'
+-%}
+<section class="pdp pdp--{{ colour }}" aria-labelledby="ProductTitle-{{ sid }}" data-pdp data-pdp-id="{{ sid }}">
+  <div class="pdp__gallery">
+    {%- render 'pdp-gallery', product: product, sid: sid, colour: colour, colour_name: colour_name, set_mousse: set_mousse, set_sponge: set_sponge, set_duck: set_duck, theme_photos: theme_photos -%}
+  </div>
+
+  <div class="pdp__info">
+    <header class="pdp__head">
+      <h1 class="pdp__title" id="ProductTitle-{{ sid }}">
+        {%- if short_title != product.title -%}
+          <span class="pdp__kind t-micro">Duschmousse</span> <span class="pdp__name">{{ short_title }}</span>
+        {%- else -%}
+          <span class="pdp__name">{{ product.title }}</span>
+        {%- endif -%}
+      </h1>
+      {%- comment -%} Bewertungs-Slot: nur mit echten Bewertungen aus einer Bewertungs-App (Metafelder reviews.rating und reviews.rating_count). {%- endcomment -%}
+      {%- assign rating = product.metafields.reviews.rating.value -%}
+      {%- assign rating_count = product.metafields.reviews.rating_count.value | default: 0 -%}
+      {%- if section.settings.show_rating and rating != blank and rating_count > 0 -%}
+        <p class="pdp__rating"><span class="pdp__stars" style="--rating: {{ rating.rating }}" aria-hidden="true"></span> {{ rating.rating | round: 1 }} von {{ rating.scale_max }} <a href="#bewertungen">({{ rating_count }} Bewertungen)</a></p>
+      {%- endif -%}
+      {%- if scent != blank -%}
+        <p class="pdp__scent t-subline">Duftet nach {{ scent }}</p>
+      {%- elsif lead != blank -%}
+        <p class="pdp__lead t-body">{{ lead }}</p>
+      {%- endif -%}
+    </header>
+
+    {%- if is_mousse and collections['duschmousse'].products.size > 1 -%}
+      <nav class="pdp-scents" aria-labelledby="PdpScents-{{ sid }}">
+        <p class="pdp__label t-micro" id="PdpScents-{{ sid }}">Sorte: <strong>{{ short_title }}</strong></p>
+        <ul class="pdp-scents__list" role="list">
+          {%- for item in collections['duschmousse'].products -%}
+            {%- assign ic = item.metafields.soapsister.colour.value | default: 'grey' | handleize -%}
+            {%- unless ic == 'pink' or ic == 'blue' -%}{%- assign ic = 'grey' -%}{%- endunless -%}
+            <li><a class="pdp-scents__tile pdp-scents__tile--{{ ic }}" href="{{ item.url }}"{% if item.handle == product.handle %} aria-current="page"{% endif %}><span class="pdp-scents__dot" aria-hidden="true"></span><span class="pdp-scents__name">{{ item.title | remove_first: 'Duschmousse ' }}</span></a></li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+    {%- endif -%}
+
+    <div class="pdp__pricebox">
+      <div class="pdp__price" id="ProductPrice-{{ sid }}" aria-live="polite" aria-atomic="true">
+        <span class="pdp__amount t-subline t-bold" data-amount>{{ current.price | money }}</span>
+        {%- if current.compare_at_price > current.price -%}<s class="pdp__compare" data-compare><span class="visually-hidden">Vorher </span><span data-compare-amount>{{ current.compare_at_price | money }}</span></s>{%- else -%}<s class="pdp__compare" data-compare hidden></s>{%- endif -%}
+        <span class="pdp__unit" data-unit>{{ unit_label | strip }}</span>
+      </div>
+      {%- render 'page-tax-note', text: section.settings.tax_note, url: shop.shipping_policy.url -%}
+    </div>
+
+    {%- form 'product', product, id: product_form_id, class: 'pdp__form' -%}
+      {%- if product.has_only_default_variant -%}
+        <input type="hidden" name="id" value="{{ current.id }}">
+      {%- else -%}
+        <fieldset class="pdp-sizes">
+          <legend class="pdp__label t-micro">Größe</legend>
+          <div class="pdp-sizes__grid">
+            {%- for variant in product.variants -%}
+              {%- capture unit -%}{%- render 'unit-price', variant: variant -%}{%- endcapture -%}
+              {%- assign media_id = variant.featured_media.id | default: variant.featured_image.id -%}
+              <input class="visually-hidden pdp-sizes__input" type="radio" name="id" id="Variant-{{ sid }}-{{ variant.id }}" value="{{ variant.id }}"
+                data-price="{{ variant.price | money | escape }}" data-cents="{{ variant.price }}" data-compare="{% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | escape }}{% endif %}" data-unit="{{ unit | strip_html | replace: '&nbsp;', ' ' | strip | escape }}" data-title="{{ variant.title | escape }}" data-available="{{ variant.available }}" data-media="{{ media_id }}"
+                {%- if variant.id == current.id %} checked{% endif %}{% unless variant.available %} disabled{% endunless %}>
+              <label class="pdp-sizes__tile" for="Variant-{{ sid }}-{{ variant.id }}">
+                {%- comment -%} eine Zeile wie auf den Karten der Startseite: "250 g | 15,90 € (63,60 € / kg)", der Strich kommt aus dem CSS {%- endcomment -%}
+                <span class="pdp-sizes__name">{{ variant.title }}</span><span class="pdp-sizes__price">{{ variant.price | money }}</span> {{ unit | strip }}
+                {%- if variant.available == false -%}<span class="pdp-sizes__sold t-micro">ausverkauft</span>{%- endif -%}
+              </label>
+            {%- endfor -%}
+          </div>
+        </fieldset>
+      {%- endif -%}
+
+      <button class="button pdp__add" type="submit" data-add{% unless current.available %} disabled{% endunless %}>
+        {%- if current.available -%}In den Warenkorb{%- else -%}Ausverkauft{%- endif -%}
+      </button>
+      {%- comment -%} Direkt zur Kasse (Kundenentscheidung 03.11.2026): Shopify-Warenkorb-Link /cart/<Variante>:1 führt ohne Umweg in den Checkout,
+        nur mit diesem Artikel. Funktioniert ohne JavaScript für die gewählte Größe; pdp.js zieht den Link bei jedem Größenwechsel nach.
+        Liegt schon etwas im Warenkorb, legt pdp.js die Größe dazu (/cart/add.js, nie doppelt) und öffnet /checkout mit dem ganzen Warenkorb. {%- endcomment %}
+      <a class="button button--outline pdp__checkout" href="/cart/{{ current.id }}:1" data-checkout{% unless current.available %} hidden{% endunless %}>Direkt zur Kasse</a>
+
+      {%- if section.settings.show_payment_button and product.available -%}
+        <div class="pdp__express">{{ form | payment_button }}</div>
+      {%- endif -%}
+    {%- endform -%}
+
+    {%- if trust_list.size > 0 -%}
+      <ul class="pdp__trust t-micro" role="list">
+        {%- for line in trust_list limit: 3 -%}<li class="pdp__trust-item">{{ line }}</li>{%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    {%- comment -%} App-Slots, z. B. Abo oder Bewertungen. Ohne App-Block wird nichts ausgegeben. {%- endcomment -%}
+    {%- for block in section.blocks -%}
+      {%- if block.type == '@app' -%}<div class="pdp__app">{% render block %}</div>{%- endif -%}
+    {%- endfor -%}
+
+    {%- liquid
+      assign show_safety_text = false
+      if scent != blank and section.settings.show_safety and section.settings.safety_text != blank
+        assign show_safety_text = true
+      endif
+      assign show_gpsr = false
+      if show_safety_text or hersteller != blank or warnhinweis != blank
+        assign show_gpsr = true
+      endif
+      assign howto = ''
+      if is_mousse
+        assign howto = section.settings.howto_text
+      endif
+    -%}
+    <div class="pdp-acc">
+      {%- if product.description != blank -%}
+        <details class="pdp-acc__item">
+          <summary>Beschreibung</summary>
+          <div class="pdp-acc__body rte">{{ product.description }}</div>
+        </details>
+      {%- endif -%}
+      {%- if howto != blank -%}
+        <details class="pdp-acc__item">
+          <summary>Anwendung</summary>
+          <div class="pdp-acc__body"><p>{{ howto }}</p></div>
+        </details>
+      {%- endif -%}
+      {%- if inci != blank -%}
+        <details class="pdp-acc__item" id="inhaltsstoffe">
+          <summary>Inhaltsstoffe</summary>
+          <div class="pdp-acc__body"><p class="pdp-acc__inci">{{ inci }}</p></div>
+        </details>
+      {%- endif -%}
+      {%- if show_gpsr -%}
+        <details class="pdp-acc__item pdp-acc__item--gpsr">
+          <summary>Produktsicherheit</summary>
+          <div class="pdp-acc__body">
+            {%- if show_safety_text -%}<p class="pdp__safety">{{ section.settings.safety_text }}</p>{%- endif -%}
+            {%- if hersteller != blank -%}<p>Hersteller und verantwortliche Person: {{ hersteller | escape | newline_to_br }}</p>{%- endif -%}
+            {%- if hersteller == blank and request.design_mode -%}<p class="pdp__safety-todo">Nur im Editor sichtbar: Hersteller und verantwortliche Person fehlen (Metafeld soapsister.hersteller, GPSR Art. 19). Vor dem Go-live füllen und den Hinweis oben mit dem finalen Etikett abgleichen.</p>{%- endif -%}
+            {%- if warnhinweis != blank -%}<p>{{ warnhinweis | escape | newline_to_br }}</p>{%- endif -%}
+          </div>
+        </details>
+      {%- endif -%}
+      <details class="pdp-acc__item">
+        <summary>Versand und Rückgabe</summary>
+        <div class="pdp-acc__body">
+          {%- if threshold != blank and threshold > 0 -%}<p>Gratisversand ab {{ threshold | times: 100 | money }}</p>{%- endif -%}
+          <p>Versandkosten und Zahlarten: <a href="{{ shipping_url }}">Versand und Zahlung</a></p>
+          <p>Widerruf: <a href="{{ refund_url }}">Widerrufsbelehrung</a></p>
+          {%- if shop.enabled_payment_types.size > 0 -%}
+            <ul class="pdp__payments" role="list" aria-label="Zahlarten">
+              {%- for type in shop.enabled_payment_types -%}
+                <li>{{ type | payment_type_svg_tag: class: 'pdp__payment-icon' }}</li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </div>
+      </details>
+    </div>
+
+    {%- if section.settings.certificates != blank -%}
+      <div class="pdp__certificates rte">{{ section.settings.certificates }}</div>
+    {%- endif -%}
+  </div>
+
+  <div class="pdp-sticky" id="ProductSticky-{{ sid }}" data-sticky>
+    <div class="pdp-sticky__inner">
+      <p class="pdp-sticky__info">
+        <span class="pdp-sticky__name">{{ short_title }}</span>
+        <span class="pdp-sticky__unit"><span data-sticky-unit>{{ unit_label | strip_html | replace: '&nbsp;', ' ' | strip }}</span> <span class="pdp-sticky__tax">{{ sticky_tax }}</span></span>
+      </p>
+      <a class="button button--small button--outline pdp-sticky__checkout" href="/cart/{{ current.id }}:1" data-checkout{% unless current.available %} hidden{% endunless %}>Direkt zur Kasse</a>
+      <button class="button button--small pdp-sticky__button" type="submit" form="{{ product_form_id }}" data-sticky-add{% unless current.available %} disabled{% endunless %}>
+        {%- if current.available -%}
+          <span class="pdp-sticky__text" data-sticky-text><span data-sticky-label>{% unless product.has_only_default_variant %}<span class="t-unit">{{ current.title }}</span> in den Warenkorb{% else %}In den Warenkorb{% endunless %}</span>,&nbsp;<span data-sticky-price>{{ current.price | money }}</span></span>
+        {%- else -%}Ausverkauft{%- endif -%}
+      </button>
+    </div>
+  </div>
+</section>
+
+{%- comment -%}
+  JSON-LD: Bild = erstes Galeriebild. Solange die Theme-Fotos laufen (Packshot statt Freisteller), steht der Packshot
+  aus dem Theme im Product-Schema, sonst das Produktbild aus Shopify ueber structured_data.
+{%- endcomment -%}
+{%- liquid
+  assign ld_photo = ''
+  if theme_photos
+    case product.handle
+      when 'lollipop', 'coconut', 'marshmallow'
+        assign ld_photo = 'photo-packshot-' | append: product.handle | append: '-1600.webp'
+      when 'schwamm-rosa', 'schwamm-weiss', 'schwamm-blau', 'ente-rosa', 'ente-weiss', 'ente-blau'
+        assign ld_photo = 'photo-thumb-' | append: product.handle | append: '-800.webp'
+    endcase
+  endif
+-%}
+{%- if ld_photo != blank -%}
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": {{ product.title | json }},
+  "url": {{ shop.url | append: product.url | json }},
+  "image": [{{ ld_photo | asset_url | prepend: 'https:' | json }}],
+  {%- assign ld_desc = product.description | strip_html | strip_newlines | strip -%}
+  {%- if ld_desc != blank %}
+  "description": {{ ld_desc | json }},
+  {%- endif %}
+  "brand": { "@type": "Brand", "name": {{ shop.name | default: 'Soapsister' | json }} },
+  "sku": {{ current.sku | default: current.id | json }},
+  "offers": [
+    {%- for v in product.variants -%}
+    {
+      "@type": "Offer",
+      "name": {{ v.title | json }},
+      "sku": {{ v.sku | default: v.id | json }},
+      "price": {{ v.price | divided_by: 100.0 | json }},
+      "priceCurrency": {{ cart.currency.iso_code | default: 'EUR' | json }},
+      "availability": "https://schema.org/{% if v.available %}InStock{% else %}OutOfStock{% endif %}",
+      "url": {{ shop.url | append: product.url | append: '?variant=' | append: v.id | json }}
+    }{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  ]
+}</script>
+{%- else -%}
+<script type="application/ld+json">{{ product | structured_data }}</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Produkt",
+  "blocks": [{ "type": "@app" }],
+  "settings": [
+    {
+      "type": "text",
+      "id": "tax_note",
+      "label": "Steuer- und Versandhinweis (nur für diese Seite)",
+      "info": "Leer lassen, dann gilt der Hinweis aus den Theme-Einstellungen (Preise und Recht). [Versand] wird zum Link auf die Versandrichtlinie."
+    },
+    {
+      "type": "text",
+      "id": "delivery_text",
+      "label": "Lieferzeit",
+      "default": "Lieferzeit innerhalb Deutschlands 1 bis 3 Werktage mit DHL"
+    },
+    {
+      "type": "number",
+      "id": "free_shipping_threshold",
+      "label": "Gratisversand ab (Euro)",
+      "info": "Leer lassen, dann gilt die Theme-Einstellung. Ohne Wert wird keine Gratisversand-Zeile gezeigt."
+    },
+    {
+      "type": "checkbox",
+      "id": "theme_photos",
+      "label": "Produktfotos aus dem Theme zeigen",
+      "default": true,
+      "info": "Zeigt Packshot, Textur, Hand und Set (Mousse) bzw. Podest, Badewanne und Set (Zubehör) aus den Theme-Dateien vor den Produktmedien. Ausschalten, sobald diese Fotos als Produktmedien in Shopify hochgeladen sind."
+    },
+    { "type": "header", "content": "Texte" },
+    {
+      "type": "text",
+      "id": "mousse_lead",
+      "label": "Satz unter dem Titel (Duschmousse ohne Duft-Metafeld)",
+      "default": "Luftige Mousse aus dem Tiegel, die mit dem nassen Netzschwamm zu weichem Schaum wird.",
+      "info": "Metafeld soapsister.lead am Produkt hat Vorrang."
+    },
+    {
+      "type": "text",
+      "id": "sponge_lead",
+      "label": "Satz unter dem Titel (Netzschwamm)",
+      "default": "Mit dem nassen Netzschwamm wird die Duschmousse zu Schaum."
+    },
+    {
+      "type": "text",
+      "id": "duck_lead",
+      "label": "Satz unter dem Titel (Badeente)",
+      "default": "Die Badeente in der Farbe deiner Lieblingssorte."
+    },
+    { "type": "paragraph", "content": "Vertrauenszeilen unter dem Button: Lieferzeit, dann die Fakten. Es stehen höchstens drei Zeilen." },
+    { "type": "text", "id": "fact_1", "label": "Fakt 1 (Duschmousse)", "default": "Mit Aloe Vera und Mandelöl", "info": "Wortlaut vom Etikett (CI S. 9)." },
+    { "type": "text", "id": "fact_2", "label": "Fakt 2 (Duschmousse)", "default": "Abgefüllt in Franken" },
+    { "type": "text", "id": "fact_3", "label": "Fakt 3 (Duschmousse)", "info": "Nur belegte Fakten, keine Hautversprechen. Einen Anteil natürlicher Inhaltsstoffe erst mit Nachweis eintragen (EU 655/2013)." },
+    {
+      "type": "text",
+      "id": "howto_text",
+      "label": "Anwendung (Akkordeon, nur Duschmousse)",
+      "default": "Nimm eine Portion Mousse, schäum sie mit dem nassen Netzschwamm auf und spül sie ab.",
+      "info": "Steht einmal im Akkordeon Anwendung. Die Verben stehen in der Bildfolge darunter."
+    },
+    { "type": "header", "content": "Inhaltsstoffe (falls das Metafeld soapsister.inci fehlt)" },
+    { "type": "paragraph", "content": "Stand Datenblatt 09.08.2026, Abgleich mit dem Etikett offen. Das Metafeld soapsister.inci (mehrzeiliger Text) hat Vorrang." },
+    { "type": "textarea", "id": "inci_pink", "label": "Lollipop (rosa)", "default": "Aqua, Glycerin, Sorbitol, Sodium Cocoyl Isethionate, Disodium Lauryl Sulfosuccinate, Maris Sal, Parfum, Aloe Barbadensis Leaf Juice, Phenoxyethanol, Prunus Amygdalus Dulcis Oil, Ethylhexylglycerin, Tetrasodium EDTA, Potassium Sorbate, Sodium Benzoate, CI 16255" },
+    { "type": "textarea", "id": "inci_grey", "label": "Coconut (weiß)", "default": "Aqua, Glycerin, Sorbitol, Sodium Cocoyl Isethionate, Disodium Lauryl Sulfosuccinate, Maris Sal, Parfum, Aloe Barbadensis Leaf Juice, Phenoxyethanol, Prunus Amygdalus Dulcis Oil, Ethylhexylglycerin, Tetrasodium EDTA, Potassium Sorbate, Sodium Benzoate, Vanillin, Linalool, Coumarin, Tetramethyl Acetyloctahydronaphthalenes, Alpha Isomethyl Ionone, Citrus Aurantium Peel Oil" },
+    { "type": "textarea", "id": "inci_blue", "label": "Marshmallow (blau)", "default": "Aqua, Glycerin, Sorbitol, Sodium Cocoyl Isethionate, Disodium Lauryl Sulfosuccinate, Maris Sal, Parfum, Aloe Barbadensis Leaf Juice, Phenoxyethanol, Prunus Amygdalus Dulcis Oil, Ethylhexylglycerin, Tetrasodium EDTA, Potassium Sorbate, Sodium Benzoate, Limonene, Citral, Citrus Limon Peel Oil, Citrus Aurantium Peel Oil, Pinene, Coumarin, CI 42090" },
+    {
+      "type": "checkbox",
+      "id": "show_safety",
+      "label": "Sicherheitshinweis anzeigen",
+      "default": true,
+      "info": "Nur bei Produkten mit Duft (Metafeld soapsister.scent). Hersteller und Warnhinweise kommen aus den Metafeldern soapsister.hersteller und soapsister.warnhinweis. Go-live-Pflicht (GPSR Art. 19): soapsister.hersteller füllen, sobald die Rechtsform geklärt ist (Offener Punkt 5), und diesen Hinweis mit dem finalen Etikett oder der Sicherheitsbewertung abgleichen."
+    },
+    {
+      "type": "text",
+      "id": "safety_text",
+      "label": "Sicherheitshinweis",
+      "default": "Nicht zum Verzehr geeignet. Außerhalb der Reichweite von Kindern aufbewahren."
+    },
+    { "type": "header", "content": "Optionale Bausteine" },
+    {
+      "type": "checkbox",
+      "id": "show_payment_button",
+      "label": "Express-Kasse unter Direkt zur Kasse anzeigen",
+      "default": false,
+      "info": "Zeigt im Live-Shop die Express-Buttons von Shop Pay, PayPal und Apple Pay (je nach aktiven Zahlarten). Erst einschalten, wenn diese Zahlarten im Shop aktiv sind. Die lokale Vorschau kann die Buttons nicht zeigen."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Bewertungen unter dem Titel anzeigen",
+      "default": true,
+      "info": "Erscheint nur, wenn eine Bewertungs-App die Metafelder reviews.rating und reviews.rating_count füllt."
+    },
+    {
+      "type": "richtext",
+      "id": "certificates",
+      "label": "Zertifikate und Prüfungen",
+      "info": "Nur mit vorliegendem Nachweis ausfüllen. Leer = keine Anzeige."
+    }
+  ]
+}
+{% endschema %}

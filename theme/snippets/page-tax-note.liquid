@@ -1,0 +1,15 @@
+{%- comment -%}
+  Steuer- und Versandhinweis. "[Versand]" im Text wird zum Link auf die Versandrichtlinie.
+  Ist der Text leer, gelten die Theme-Einstellungen settings.tax_note und settings.tax_note_link,
+  damit eine Einstellung alle Seiten steuert.
+  Aufruf: render 'page-tax-note', text: section.settings.tax_note, url: shop.shipping_policy.url
+{%- endcomment -%}
+{%- liquid
+  assign shipping_url = url | default: '/policies/shipping-policy'
+  assign link = '<a href="' | append: shipping_url | append: '">Versand</a>'
+-%}
+{%- if text != blank -%}
+  <p class="page-tax">{{ text | escape | replace: '[Versand]', link }}</p>
+{%- else -%}
+  <p class="page-tax">{{ settings.tax_note | default: 'inkl. MwSt., zzgl.' | escape }} <a href="{{ shipping_url }}">{{ settings.tax_note_link | default: 'Versand' | escape }}</a></p>
+{%- endif -%}

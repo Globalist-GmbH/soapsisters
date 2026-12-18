@@ -1,0 +1,22 @@
+{%- comment -%}
+  Gibt die Produktart aus: mousse, sponge, duck oder other.
+  Mousse = Produkt in der Kollektion duschmousse. Zubehör über Produkttyp oder Handle.
+  Aufruf: capture kind, render 'pdp-kind', product: product, endcapture
+{%- endcomment -%}
+{%- liquid
+  assign kind = 'other'
+  for item in collections['duschmousse'].products
+    if item.handle == product.handle
+      assign kind = 'mousse'
+    endif
+  endfor
+  if kind == 'other'
+    assign t = product.type | downcase
+    if t contains 'schwamm' or product.handle contains 'schwamm'
+      assign kind = 'sponge'
+    elsif t contains 'ente' or product.handle contains 'ente'
+      assign kind = 'duck'
+    endif
+  endif
+  echo kind
+-%}

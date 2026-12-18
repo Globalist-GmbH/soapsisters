@@ -1,0 +1,41 @@
+<section class="signup" id="{{ section.settings.anchor | default: section.id }}" aria-labelledby="signup-title-{{ section.id }}">
+  <h2 class="signup__title" id="signup-title-{{ section.id }}">{{ section.settings.title }}</h2>
+  <div class="signup__foot">
+    <div class="signup__copy">
+      <p class="signup__text">{{ section.settings.text }}</p>
+      {%- if section.settings.conditions != blank -%}<p class="signup__fine">{{ section.settings.conditions }}</p>{%- endif -%}
+    </div>
+    {%- form 'customer', class: 'signup__form' -%}
+      <input type="hidden" name="contact[tags]" value="newsletter">
+      {%- if form.posted_successfully? -%}
+        <p class="signup__message" id="signup-msg-{{ section.id }}" role="status" tabindex="-1">{{ section.settings.success }}</p>
+      {%- elsif form.errors -%}
+        <p class="signup__message" id="signup-msg-{{ section.id }}" role="alert" tabindex="-1">{{ section.settings.error }}</p>
+      {%- endif -%}
+      <label class="signup__label" for="signup-email-{{ section.id }}">{{ section.settings.label }}</label>
+      <div class="signup__fields">
+        <input class="signup__input" type="email" name="contact[email]" id="signup-email-{{ section.id }}" autocomplete="email" required placeholder="name@beispiel.de" aria-describedby="signup-consent-{{ section.id }}{% if form.errors %} signup-msg-{{ section.id }}{% endif %}"{% if form.errors %} aria-invalid="true"{% endif %}>
+        <button class="button signup__button" type="submit">{{ section.settings.button }}</button>
+      </div>
+      <p class="signup__fine" id="signup-consent-{{ section.id }}">{{ section.settings.consent }} <a href="{{ shop.privacy_policy.url | default: '/policies/privacy-policy' }}">Datenschutzerklärung</a>.</p>
+    {%- endform -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Newsletter",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Überschrift", "default": "Neue Düfte zuerst" },
+    { "type": "text", "id": "anchor", "label": "Anker", "default": "newsletter" },
+    { "type": "textarea", "id": "text", "label": "Satz", "default": "Wir schreiben dir, wenn eine neue Sorte kommt oder eine ausverkaufte wieder da ist." },
+    { "type": "textarea", "id": "conditions", "label": "Bedingungen eines Angebots (nur wenn es live ist)", "default": "" },
+    { "type": "text", "id": "label", "label": "Feldbeschriftung", "default": "Deine E-Mail-Adresse" },
+    { "type": "text", "id": "button", "label": "Button", "default": "Eintragen" },
+    { "type": "textarea", "id": "consent", "label": "Einwilligungstext", "default": "Ja, ich möchte den Soapsister-Newsletter mit Neuheiten und Angeboten per E-Mail bekommen. Wir werten aus, ob du unsere E-Mails öffnest und welche Links du anklickst. Deine Einwilligung kannst du jederzeit widerrufen, zum Beispiel über den Abmeldelink in jeder E-Mail. Mehr dazu in der" },
+    { "type": "text", "id": "success", "label": "Meldung nach dem Eintragen", "default": "Fast geschafft. Bitte bestätige deine Anmeldung über den Link in der E-Mail, die wir dir gerade geschickt haben." },
+    { "type": "text", "id": "error", "label": "Meldung bei Fehler", "default": "Das hat nicht geklappt. Bitte prüf deine E-Mail-Adresse." }
+  ],
+  "presets": [{ "name": "Newsletter" }]
+}
+{% endschema %}

@@ -1,0 +1,18 @@
+<section class="page page--notfound" aria-labelledby="NotFoundTitle-{{ section.id }}">
+  <h1 class="page__title" id="NotFoundTitle-{{ section.id }}">{{ section.settings.heading }}</h1>
+  <p class="page__lead">{{ section.settings.text }}</p>
+  <div class="page__actions">
+    <a class="button" href="{{ routes.collections_url }}">Zum Shop</a>
+    <a class="page-link" href="{{ routes.root_url }}">Zur Startseite</a>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Seite nicht gefunden",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Überschrift", "default": "Seite nicht gefunden" },
+    { "type": "text", "id": "text", "label": "Text", "default": "Diese Seite gibt es nicht oder nicht mehr. Im Shop findest du alle Sorten und das Zubehör." }
+  ]
+}
+{% endschema %}

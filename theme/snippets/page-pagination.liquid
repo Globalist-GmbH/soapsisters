@@ -1,0 +1,20 @@
+{%- comment -%} Seitenzahlen. Aufruf: render 'page-pagination', paginate: paginate {%- endcomment -%}
+{%- if paginate.pages > 1 -%}
+  <nav class="page-pagination" aria-label="Seiten">
+    {%- if paginate.previous -%}
+      <a class="page-pagination__link" href="{{ paginate.previous.url }}" rel="prev">Zurück</a>
+    {%- endif -%}
+    {%- for part in paginate.parts -%}
+      {%- if part.is_link -%}
+        <a class="page-pagination__link" href="{{ part.url }}" aria-label="Seite {{ part.title }}">{{ part.title }}</a>
+      {%- elsif part.title == paginate.current_page -%}
+        <span class="page-pagination__link page-pagination__link--current" aria-current="page">{{ part.title }}</span>
+      {%- else -%}
+        <span class="page-pagination__link">{{ part.title }}</span>
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if paginate.next -%}
+      <a class="page-pagination__link" href="{{ paginate.next.url }}" rel="next">Weiter</a>
+    {%- endif -%}
+  </nav>
+{%- endif -%}

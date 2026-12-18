@@ -1,0 +1,58 @@
+/* launch page (password template): one picture over the whole screen (the cloud scene with the products, rendered), centred the
+   black logo and below it the form in a square, see-through soap-film panel (client wish 03.11.2026). The panel is the one
+   place on the site with blur. Square corners everywhere. */
+.password-layout { background: var(--pink); }
+.launch { position: relative; min-height: 100svh; display: grid; place-items: start center; padding: clamp(24px, 6vh, 64px) 16px 72px; overflow: hidden; color: var(--ink); isolation: isolate; }
+/* the scene always shows its full width, so every product is in view; it sits on the bottom edge and a soft copy of the same
+   sky fills whatever height is left above it */
+.launch > picture { position: absolute; inset: 0; z-index: -2; display: block; }
+.launch::before { content: ''; position: absolute; inset: -40px; z-index: -3; background: var(--scene) 50% 0 / cover no-repeat; filter: blur(24px) saturate(1.05); }
+.launch__img { position: absolute; left: 0; bottom: 0; z-index: -2; width: 100%; height: auto; max-width: none; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%); mask-image: linear-gradient(to bottom, transparent 0, #000 16%); }
+
+.launch__stack { position: relative; width: min(100%, 440px); display: grid; gap: clamp(16px, 2.4vh, 28px); justify-items: center; }
+.launch__title { margin: 0; width: 100%; }
+.launch__logo { display: block; width: 100%; aspect-ratio: 455.53 / 126.93; background: var(--ink); -webkit-mask: var(--logo) no-repeat center / contain; mask: var(--logo) no-repeat center / contain; }
+
+/* the form panel: frameless frosted glass with a faint Lollipop tint, plum type; no rim, no sheen (client 03.11.2026) */
+.launch__box { position: relative; width: min(100%, 460px); display: grid; gap: 12px; justify-items: center; padding: clamp(22px, 2.6vw, 32px) clamp(24px, 3vw, 40px); text-align: center; color: var(--plum);
+  background: rgba(255, 236, 246, .58); -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15); }
+
+.launch__lead { margin: 0; font-size: 19px; line-height: 1.35; }
+.launch__date { margin: 0; color: var(--plum); }
+.launch__form, .launch__fields { display: grid; gap: 12px; width: 100%; margin: 0; }
+.launch__row { display: grid; gap: 10px; }
+.launch__input { min-height: 52px; padding: 0 18px; border: 0; border-radius: 0; background: var(--white); color: var(--ink); font: inherit; font-size: var(--step-body); }
+.launch__input::placeholder { color: var(--ink); opacity: .6; }
+.launch__input:focus-visible { outline: 3px solid var(--plum); outline-offset: 2px; }
+.launch .button { border: 0; cursor: pointer; }
+.launch__button { width: 100%; min-height: 52px; }
+.launch__consent { margin: 4px 0 0; font-size: var(--step-small); line-height: 1.45; color: var(--plum); text-wrap: balance; }
+.launch__consent a, .launch__foot a, .launch__owner summary { color: inherit; }
+.launch__done { margin: 0; font-weight: var(--weight-bold); font-size: var(--step-body); color: var(--plum); }
+.launch__done:focus { outline: 3px solid var(--plum); outline-offset: 4px; }
+
+.launch__foot { position: absolute; z-index: 1; left: 0; right: 0; bottom: 20px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 24px; font-size: var(--step-small); color: var(--plum); }
+.launch__foot a, .launch__owner summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.launch__owner details[open] { display: flex; gap: 8px; align-items: center; }
+.launch__owner .launch__input { min-height: 44px; }
+.launch__owner .button { min-height: 44px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .launch__stack { animation: launch-in .9s cubic-bezier(.2, .7, .2, 1) both; }
+}
+@keyframes launch-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
+@media (max-aspect-ratio: 1/1) {
+  .launch::before { background-image: var(--scene-tall); }
+}
+/* phones first: the tall render fills the width and stands on the bottom edge, all products in its bottom third; logo,
+   sentence, field and button sit in the free sky above them */
+@media (max-width: 720px) {
+  .launch { padding: 20px 14px 64px; }
+  .launch__stack { width: 100%; gap: 22px; }
+  .launch__title { width: min(100%, 300px); }
+  .launch__box { gap: 10px; padding: 18px 18px 16px; }
+  .launch__lead { font-size: 17px; }
+  .launch__consent { font-size: 13px; }
+  .launch__foot { bottom: 2px; }
+}

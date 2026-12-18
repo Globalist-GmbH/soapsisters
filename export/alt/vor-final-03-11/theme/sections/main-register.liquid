@@ -1,0 +1,58 @@
+{%- assign privacy_url = shop.privacy_policy.url | default: '/policies/privacy-policy' -%}
+<section class="page page--narrow account" aria-labelledby="RegisterTitle-{{ section.id }}">
+  <h1 class="page__title" id="RegisterTitle-{{ section.id }}">Konto erstellen</h1>
+
+  {%- form 'create_customer', class: 'page-form', novalidate: 'novalidate' -%}
+    {%- render 'page-form-errors', errors: form.errors, id: 'RegisterErrors' -%}
+    {%- liquid
+      assign err_first = false
+      assign err_last = false
+      assign err_email = false
+      assign err_password = false
+      if form.errors contains 'first_name'
+        assign err_first = true
+      endif
+      if form.errors contains 'last_name'
+        assign err_last = true
+      endif
+      if form.errors contains 'email'
+        assign err_email = true
+      endif
+      if form.errors contains 'password'
+        assign err_password = true
+      endif
+    -%}
+    <label class="page-form__label" for="RegisterFirstName">Vorname (optional)</label>
+    <input class="page-input" type="text" id="RegisterFirstName" name="customer[first_name]" autocomplete="given-name"
+      {%- if err_first %} aria-invalid="true" aria-describedby="RegisterFirstNameError"{% endif %}>
+    {%- render 'page-field-error', errors: form.errors, field: 'first_name', id: 'RegisterFirstNameError' -%}
+    <label class="page-form__label" for="RegisterLastName">Nachname (optional)</label>
+    <input class="page-input" type="text" id="RegisterLastName" name="customer[last_name]" autocomplete="family-name"
+      {%- if err_last %} aria-invalid="true" aria-describedby="RegisterLastNameError"{% endif %}>
+    {%- render 'page-field-error', errors: form.errors, field: 'last_name', id: 'RegisterLastNameError' -%}
+    <label class="page-form__label" for="RegisterEmail">E-Mail-Adresse</label>
+    <input class="page-input" type="email" id="RegisterEmail" name="customer[email]" autocomplete="email" autocapitalize="off" spellcheck="false" required
+      {%- if err_email %} aria-invalid="true" aria-describedby="RegisterEmailError"{% endif %}>
+    {%- render 'page-field-error', errors: form.errors, field: 'email', id: 'RegisterEmailError' -%}
+    <label class="page-form__label" for="RegisterPassword">Passwort</label>
+    <input class="page-input" type="password" id="RegisterPassword" name="customer[password]" autocomplete="new-password" required minlength="5"
+      aria-describedby="RegisterPasswordHint{% if err_password %} RegisterPasswordError{% endif %}"{% if err_password %} aria-invalid="true"{% endif %}>
+    <p class="page-form__hint" id="RegisterPasswordHint">Mindestens 5 Zeichen</p>
+    {%- render 'page-field-error', errors: form.errors, field: 'password', id: 'RegisterPasswordError' -%}
+    <button class="button" type="submit">Konto erstellen</button>
+    <p class="page-form__hint">Wir speichern deine Daten, damit du Bestellungen und Adressen verwalten kannst. Mehr dazu in der <a href="{{ privacy_url }}">Datenschutzerklärung</a>.</p>
+    <p class="page-form__links">
+      <a class="page-link" href="{{ routes.account_login_url | default: '/account/login' }}">Du hast schon ein Konto? Anmelden</a>
+    </p>
+    {%- if form.errors -%}
+      <script>(function () { var e = document.getElementById('RegisterErrors'); if (e) e.focus(); })();</script>
+    {%- endif -%}
+  {%- endform -%}
+</section>
+
+{% schema %}
+{
+  "name": "Registrieren",
+  "settings": []
+}
+{% endschema %}

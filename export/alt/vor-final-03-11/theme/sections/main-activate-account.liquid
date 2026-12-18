@@ -1,0 +1,23 @@
+<section class="page page--narrow account" aria-labelledby="ActivateTitle-{{ section.id }}">
+  <h1 class="page__title" id="ActivateTitle-{{ section.id }}">Konto aktivieren</h1>
+  <p class="page__lead">Leg ein Passwort fest, um dein Konto zu aktivieren.</p>
+
+  {%- form 'activate_customer_password', class: 'page-form' -%}
+    {%- render 'page-form-errors', errors: form.errors, id: 'ActivateErrors' -%}
+    <label class="page-form__label" for="ActivatePassword">Passwort</label>
+    <input class="page-input" type="password" id="ActivatePassword" name="customer[password]" autocomplete="new-password" required
+      {%- if form.errors %} aria-invalid="true" aria-describedby="ActivateErrors"{% endif %}>
+    <label class="page-form__label" for="ActivatePasswordConfirm">Passwort wiederholen</label>
+    <input class="page-input" type="password" id="ActivatePasswordConfirm" name="customer[password_confirmation]" autocomplete="new-password" required
+      {%- if form.errors %} aria-invalid="true" aria-describedby="ActivateErrors"{% endif %}>
+    <button class="button" type="submit">Konto aktivieren</button>
+    <button class="button button--quiet" type="submit" name="decline" value="Ablehnen" formnovalidate>Einladung ablehnen</button>
+  {%- endform -%}
+</section>
+
+{% schema %}
+{
+  "name": "Konto aktivieren",
+  "settings": []
+}
+{% endschema %}

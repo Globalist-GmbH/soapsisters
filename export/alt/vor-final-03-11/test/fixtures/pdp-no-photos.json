@@ -1,0 +1,6 @@
+{
+  "sections": {
+    "main": { "type": "main-product", "settings": { "theme_photos": false } }
+  },
+  "order": ["main"]
+}

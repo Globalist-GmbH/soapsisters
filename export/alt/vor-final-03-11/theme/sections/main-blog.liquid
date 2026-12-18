@@ -1,0 +1,44 @@
+{%- paginate blog.articles by 9 -%}
+<section class="page blog" aria-labelledby="BlogTitle-{{ section.id }}">
+  <header class="page__head">
+    <h1 class="page__title" id="BlogTitle-{{ section.id }}">{{ blog.title }}</h1>
+  </header>
+
+  {%- if blog.articles.size > 0 -%}
+    <div class="page-posts">
+      {%- for article in blog.articles -%}
+        <article class="page-post">
+          {%- if article.image -%}
+            <a class="page-post__media" href="{{ article.url }}" tabindex="-1" aria-hidden="true">
+              <img src="{{ article.image | image_url: width: 900 }}"
+                srcset="{{ article.image | image_url: width: 600 }} 600w, {{ article.image | image_url: width: 900 }} 900w, {{ article.image | image_url: width: 1200 }} 1200w"
+                sizes="(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw"
+                alt="{{ article.image.alt | escape }}" width="{{ article.image.width }}" height="{{ article.image.height }}" loading="lazy">
+            </a>
+          {%- endif -%}
+          <h2 class="page-post__title"><a href="{{ article.url }}">{{ article.title }}</a></h2>
+          <time class="page-post__date" datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: '%d.%m.%Y' }}</time>
+          {%- assign excerpt = article.excerpt | default: article.content | strip_html | strip | truncatewords: 30 -%}
+          {%- if excerpt != blank -%}
+            <p class="page-post__excerpt">{{ excerpt }}</p>
+          {%- endif -%}
+        </article>
+      {%- endfor -%}
+    </div>
+    {%- render 'page-pagination', paginate: paginate -%}
+  {%- else -%}
+    <div class="page__empty">
+      <p class="page__lead">{{ section.settings.empty_text }}</p>
+    </div>
+  {%- endif -%}
+</section>
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "Blog",
+  "settings": [
+    { "type": "text", "id": "empty_text", "label": "Text ohne Beiträge", "default": "Hier erscheinen bald die ersten Beiträge." }
+  ]
+}
+{% endschema %}

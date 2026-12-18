@@ -1,0 +1,44 @@
+<section class="about" id="{{ section.settings.anchor | default: section.id }}" aria-labelledby="about-title-{{ section.id }}">
+  <h2 class="about__title" id="about-title-{{ section.id }}">{{ section.settings.title }}</h2>
+  <div class="about__side">
+    {%- if section.settings.world_image != blank -%}
+      <img class="about__world" src="{{ section.settings.world_image | image_url: width: 800 }}" alt="{{ section.settings.world_alt | escape }}" width="736" height="1075" loading="lazy">
+    {%- else -%}
+      <img class="about__world" src="{{ 'sofa.jpg' | asset_url }}" alt="{{ section.settings.world_alt | escape }}" width="736" height="1075" loading="lazy">
+    {%- endif -%}
+  </div>
+  <div class="about__body">
+    <p class="about__lead">
+      {%- if section.settings.portrait != blank -%}
+        <img class="about__portrait" src="{{ section.settings.portrait | image_url: width: 400 }}" alt="{{ section.settings.portrait_alt | escape }}" width="400" height="400" loading="lazy">
+      {%- endif -%}
+      {{ section.settings.lead }}
+    </p>
+    <p class="about__more">{{ section.settings.more }}</p>
+    <dl class="about__facts">
+      <div><dt>Ort</dt><dd>{{ section.settings.place }}</dd></div>
+      <div><dt>Seit</dt><dd>{{ section.settings.since }}</dd></div>
+      {%- if section.settings.email != blank -%}<div><dt>Kontakt</dt><dd><a href="mailto:{{ section.settings.email }}">{{ section.settings.email }}</a></dd></div>{%- endif -%}
+    </dl>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Über uns",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Überschrift", "default": "Über uns" },
+    { "type": "image_picker", "id": "portrait", "label": "Portrait der Gründerin (quadratisch)" },
+    { "type": "text", "id": "portrait_alt", "label": "Bildbeschreibung", "default": "Veronika Löwen, Gründerin von Soapsister" },
+    { "type": "textarea", "id": "lead", "label": "Statement (etwa 25 Wörter)", "default": "Veronika Löwen hat Soapsister in München gegründet." },
+    { "type": "textarea", "id": "more", "label": "Zweiter Absatz", "default": "Die Mousse wird in Franken abgefüllt, Schwamm und Badeente gibt es passend in derselben Farbe. Der erste Auftritt war die Ladies Wiesn 2026 auf dem Oktoberfest, mit 200 von Hand beklebten Tiegeln." },
+    { "type": "image_picker", "id": "world_image", "label": "Bild der Markenwelt" },
+    { "type": "text", "id": "world_alt", "label": "Beschreibung Markenwelt", "default": "Laptop mit Soapsister-Logo auf einem rosa Ledersofa" },
+    { "type": "text", "id": "place", "label": "Ort", "default": "München" },
+    { "type": "text", "id": "since", "label": "Seit" },
+    { "type": "text", "id": "email", "label": "E-Mail", "default": "hello@soapsister.de" },
+    { "type": "text", "id": "anchor", "label": "Anker", "default": "gruenderin" }
+  ],
+  "presets": [{ "name": "Über uns" }]
+}
+{% endschema %}

@@ -1,0 +1,39 @@
+{%- comment -%}
+  Kontaktseite (Vorlage page.contact, wie im Staging-Shop): Seitentext und ein schlichtes Kontaktformular.
+  Shopify schickt die Nachricht an die Kontakt-E-Mail des Shops.
+{%- endcomment -%}
+<section class="page page--narrow contact" aria-labelledby="ContactTitle-{{ section.id }}">
+  <h1 class="page__title" id="ContactTitle-{{ section.id }}">{{ page.title | default: section.settings.heading }}</h1>
+
+  {%- form 'contact', class: 'page-form contact__form' -%}
+    {%- if form.posted_successfully? -%}
+      <p class="page-form__success" role="status" tabindex="-1" id="ContactSuccess">{{ section.settings.success_text }}</p>
+    {%- else -%}
+      {%- if page.content != blank -%}
+        <div class="rte contact__intro">{{ page.content }}</div>
+      {%- elsif section.settings.intro != blank -%}
+        <div class="rte contact__intro">{{ section.settings.intro }}</div>
+      {%- endif -%}
+      {%- render 'page-form-errors', errors: form.errors, id: 'ContactErrors' -%}
+      {%- capture err -%}{%- if form.errors %} aria-invalid="true" aria-describedby="ContactErrors"{% endif -%}{%- endcapture -%}
+      <label class="page-form__label" for="ContactName">Name</label>
+      <input class="page-input" type="text" id="ContactName" name="contact[name]" autocomplete="name">
+      <label class="page-form__label" for="ContactEmail">E-Mail</label>
+      <input class="page-input" type="email" id="ContactEmail" name="contact[email]" autocomplete="email" autocapitalize="off" spellcheck="false" required{{ err }}>
+      <label class="page-form__label" for="ContactMessage">Nachricht</label>
+      <textarea class="page-input page-input--area" id="ContactMessage" name="contact[body]" rows="6" required{{ err }}></textarea>
+      <button class="button" type="submit">Nachricht senden</button>
+    {%- endif -%}
+  {%- endform -%}
+</section>
+
+{% schema %}
+{
+  "name": "Kontakt",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Überschrift, falls die Seite keinen Titel hat", "default": "Kontakt" },
+    { "type": "richtext", "id": "intro", "label": "Einleitung, falls die Seite keinen Text hat", "default": "<p>Fragen zu Sorten, Bestellung oder Versand? Schreib uns, wir melden uns per E-Mail.</p>" },
+    { "type": "text", "id": "success_text", "label": "Text nach dem Absenden", "default": "Danke, deine Nachricht ist angekommen. Wir melden uns per E-Mail." }
+  ]
+}
+{% endschema %}

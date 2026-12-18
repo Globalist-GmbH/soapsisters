@@ -1,0 +1,10 @@
+{%- comment -%}
+  Fehlerliste eines Formulars. Felder verweisen mit aria-describedby auf die id.
+  Aufruf: render 'page-form-errors', errors: form.errors, id: 'login-errors'
+{%- endcomment -%}
+{%- if errors -%}
+  <div class="page-form__errors" id="{{ id }}" role="alert" tabindex="-1">
+    <p class="page-form__errors-title">Bitte prüf deine Eingaben:</p>
+    {{ errors | default_errors }}
+  </div>
+{%- endif -%}

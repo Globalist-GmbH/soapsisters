@@ -1,0 +1,6 @@
+{
+  "sections": {
+    "main": { "type": "main-product", "settings": { "fact_3": "Ein dritter belegter Fakt" } }
+  },
+  "order": ["main"]
+}

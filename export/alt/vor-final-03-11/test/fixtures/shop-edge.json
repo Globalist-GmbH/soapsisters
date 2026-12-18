@@ -1,0 +1,7 @@
+{
+  "sections": {
+    "empty": { "type": "product-shop", "settings": { "collection": "gibt-es-nicht" } },
+    "single": { "type": "product-shop", "settings": { "collection": "zubehoer", "limit": 1 } }
+  },
+  "order": ["empty", "single"]
+}

@@ -1,0 +1,72 @@
+<section class="page account" aria-labelledby="OrderTitle-{{ section.id }}">
+  <header class="page__head">
+    <h1 class="page__title" id="OrderTitle-{{ section.id }}">Bestellung {{ order.name }}</h1>
+    <p class="page__lead">
+      Bestellt am <time datetime="{{ order.created_at | date: '%Y-%m-%d' }}">{{ order.created_at | date: '%d.%m.%Y' }}</time>.
+      <a class="page-link" href="{{ routes.account_url }}">Zurück zum Konto</a>
+    </p>
+    {%- if order.cancelled -%}
+      <p class="page-form__errors" role="status">Diese Bestellung wurde am {{ order.cancelled_at | date: '%d.%m.%Y' }} storniert.</p>
+    {%- endif -%}
+  </header>
+
+  <div class="page-table-wrap">
+    <table class="page-table">
+      <thead>
+        <tr>
+          <th scope="col">Produkt</th>
+          <th scope="col">Preis</th>
+          <th scope="col">Menge</th>
+          <th scope="col">Summe</th>
+        </tr>
+      </thead>
+      <tbody>
+        {%- for line_item in order.line_items -%}
+          <tr>
+            <th scope="row">
+              <a href="{{ line_item.url }}">{{ line_item.product.title | default: line_item.title }}</a>
+              {%- if line_item.variant_title != blank -%}<br><span class="page-table__muted">{{ line_item.variant_title }}</span>{%- endif -%}
+              {%- if line_item.fulfillment.tracking_url -%}
+                <br><a class="page-link" href="{{ line_item.fulfillment.tracking_url }}">Sendung verfolgen</a>
+              {%- endif -%}
+            </th>
+            <td>{{ line_item.final_price | money }}</td>
+            <td>{{ line_item.quantity }}</td>
+            <td>{{ line_item.final_line_price | money }}</td>
+          </tr>
+        {%- endfor -%}
+      </tbody>
+      <tfoot>
+        <tr><th scope="row" colspan="3">Zwischensumme</th><td>{{ order.line_items_subtotal_price | money }}</td></tr>
+        {%- for discount_application in order.cart_level_discount_applications -%}
+          <tr><th scope="row" colspan="3">Rabatt {{ discount_application.title }}</th><td>-{{ discount_application.total_allocated_amount | money }}</td></tr>
+        {%- endfor -%}
+        <tr><th scope="row" colspan="3">Versand</th><td>{{ order.shipping_price | money }}</td></tr>
+        {%- if order.tax_price > 0 -%}
+          <tr><th scope="row" colspan="3">{% if order.taxes_included %}Enthaltene MwSt.{% else %}MwSt.{% endif %}</th><td>{{ order.tax_price | money }}</td></tr>
+        {%- endif -%}
+        <tr class="page-table__total"><th scope="row" colspan="3">Gesamt</th><td>{{ order.total_price | money }}</td></tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="account__grid">
+    <div>
+      <h2 class="page__subtitle">Rechnungsadresse</h2>
+      <p>Zahlung: {{ order.financial_status_label }}</p>
+      {%- if order.billing_address -%}<address class="page-address">{{ order.billing_address | format_address }}</address>{%- endif -%}
+    </div>
+    <div>
+      <h2 class="page__subtitle">Lieferadresse</h2>
+      <p>Versand: {{ order.fulfillment_status_label }}</p>
+      {%- if order.shipping_address -%}<address class="page-address">{{ order.shipping_address | format_address }}</address>{%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Bestellung",
+  "settings": []
+}
+{% endschema %}

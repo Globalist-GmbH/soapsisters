@@ -1,0 +1,25 @@
+<article class="page page--text article" aria-labelledby="ArticleTitle-{{ section.id }}">
+  <p class="article__back"><a class="page-link" href="{{ blog.url }}">Zurück zu {{ blog.title }}</a></p>
+  <h1 class="page__title" id="ArticleTitle-{{ section.id }}">{{ article.title }}</h1>
+  <p class="article__meta">
+    <time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: '%d.%m.%Y' }}</time>
+  </p>
+  {%- if article.image -%}
+    <figure class="article__media">
+      <img src="{{ article.image | image_url: width: 1200 }}"
+        srcset="{{ article.image | image_url: width: 600 }} 600w, {{ article.image | image_url: width: 900 }} 900w, {{ article.image | image_url: width: 1200 }} 1200w, {{ article.image | image_url: width: 1800 }} 1800w"
+        sizes="(min-width: 900px) 48rem, 100vw"
+        alt="{{ article.image.alt | escape }}" width="{{ article.image.width }}" height="{{ article.image.height }}" fetchpriority="high">
+    </figure>
+  {%- endif -%}
+  <div class="rte article__content">{{ article.content }}</div>
+</article>
+
+<script type="application/ld+json">{{ article | structured_data }}</script>
+
+{% schema %}
+{
+  "name": "Beitrag",
+  "settings": []
+}
+{% endschema %}

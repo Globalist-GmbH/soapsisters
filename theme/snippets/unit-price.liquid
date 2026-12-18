@@ -1,0 +1,4 @@
+{%- comment -%} Grundpreis nach PAngV, z. B. "(63,60 € / kg)". Erwartet: variant {%- endcomment -%}
+{%- if variant.unit_price_measurement -%}
+  <span class="unit-price">({{ variant.unit_price | money }} / {% if variant.unit_price_measurement.reference_value != 1 %}{{ variant.unit_price_measurement.reference_value }}&nbsp;{% endif %}{{ variant.unit_price_measurement.reference_unit }})</span>
+{%- endif -%}

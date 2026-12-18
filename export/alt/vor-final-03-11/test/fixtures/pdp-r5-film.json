@@ -1,0 +1,16 @@
+{
+  "sections": {
+    "main": { "type": "main-product", "settings": {} },
+    "film": {
+      "type": "pdp-film",
+      "settings": { "film": "film-neu.mp4", "film_poster": "film-neu-poster.webp" },
+      "blocks": {
+        "c0": { "type": "cue", "settings": { "verb": "Nehmen", "at": 0 } },
+        "c1": { "type": "cue", "settings": { "verb": "Aufschäumen", "at": 5 } },
+        "c2": { "type": "cue", "settings": { "verb": "Abspülen", "at": 9 } }
+      },
+      "block_order": ["c0", "c1", "c2"]
+    }
+  },
+  "order": ["main", "film"]
+}

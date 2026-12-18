@@ -1,0 +1,181 @@
+{%- comment -%}
+  Feelgood-Set (round 5, client feedback: "Zu jeder Farbe ein passendes Hintergrund-Setting, am besten ein Bild"):
+  each colour tab shows photo-set-<sorte> (jar, sponge and duck on podests in that colour world), the buy box next to it is
+  slim and white: parts, honest total, unit price of the mousse, tax note, one button. Without JS all colours are listed.
+  A set advantage only shows when the merchant fills set_note.
+  home.js reads /cart.js: parts already in the cart drop out of the form ("Schwamm und Ente dazu").
+  Round 6 (client decision 03.11.2026): under Set in den Warenkorb an outline button Direkt zur Kasse, the Shopify cart
+  permalink /cart/<mousse>:1,<sponge>:1,<duck>:1 of this colour. Every colour panel carries its own link, so switching the
+  colour tab switches the link with it, and it works without JS.
+  Final version (staging shop, 03.11.2026): the shop sells each set as its own product (feelgood-set-<sorte>). When the block
+  names it in set_product, the box lists the parts without single prices, shows the set price and posts that one product;
+  without it the three parts go to the cart one by one as before.
+{%- endcomment -%}
+<section class="home-set home-section" id="{{ section.settings.anchor | default: section.id }}" aria-labelledby="home-set-title-{{ section.id }}" data-home-tabs>
+  <div class="home-head home-set__head">
+    <h2 class="home-head__title t-headline" id="home-set-title-{{ section.id }}">{{ section.settings.heading }}</h2>
+    {%- if section.settings.text != blank -%}<p class="home-head__text t-subline">{{ section.settings.text }}</p>{%- endif -%}
+  </div>
+  <div class="home-set__tabs" data-home-tablist aria-label="{{ section.settings.tabs_label | escape }}" hidden>
+    {%- for block in section.blocks -%}
+      <button class="home-set__tab home-tone--{{ block.settings.colour }}" type="button" id="home-set-tab-{{ block.id }}" data-home-tab="home-set-panel-{{ block.id }}"><span class="home-swatch" aria-hidden="true"></span>{{ block.settings.name }}</button>
+    {%- endfor -%}
+  </div>
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign colour = block.settings.colour | default: 'grey'
+      assign mousse = block.settings.mousse
+      assign mv = mousse.selected_or_first_available_variant
+      assign sponge = block.settings.sponge
+      assign duck = block.settings.duck
+      assign set_product = block.settings.set_product
+      assign sv = nil
+      if set_product != blank
+        assign sv = set_product.selected_or_first_available_variant
+      endif
+      assign total = 0
+      assign ok = true
+      if sv
+        assign total = sv.price
+        unless sv.available
+          assign ok = false
+        endunless
+      elsif mv
+        assign total = total | plus: mv.price
+        unless mv.available
+          assign ok = false
+        endunless
+      else
+        assign ok = false
+      endif
+      if sponge != blank and sv == nil
+        assign total = total | plus: sponge.selected_or_first_available_variant.price
+        unless sponge.available
+          assign ok = false
+        endunless
+      endif
+      if duck != blank and sv == nil
+        assign total = total | plus: duck.selected_or_first_available_variant.price
+        unless duck.available
+          assign ok = false
+        endunless
+      endif
+      assign photo = ''
+      assign photo_large = ''
+      if block.settings.image != blank
+        assign photo = block.settings.image | image_url: width: 800
+        assign photo_large = block.settings.image | image_url: width: 1600
+      elsif block.settings.photo != blank
+        assign photo = block.settings.photo | append: '-800.webp' | asset_url
+        assign photo_large = block.settings.photo | append: '-1600.webp' | asset_url
+      endif
+    -%}
+    <div class="home-set__panel home-tone--{{ colour }}" id="home-set-panel-{{ block.id }}" data-home-panel {{ block.shopify_attributes }}>
+      {%- if photo != blank -%}
+        <img class="home-set__photo" src="{{ photo }}" srcset="{{ photo }} 800w, {{ photo_large }} 1600w" sizes="(min-width: 1001px) 52vw, 100vw" alt="{{ block.settings.alt | escape }}" width="1600" height="2000" loading="lazy">
+      {%- endif -%}
+      <div class="home-set__buy">
+        <h3 class="home-set__name t-headline">Set {{ block.settings.name }}</h3>
+        <ul class="home-set__parts t-body">
+          {%- if sv -%}
+            {%- if mv -%}<li><span>{{ mousse.title }} {{ mv.title }}</span></li>{%- endif -%}
+            {%- if sponge != blank -%}<li><span>{{ sponge.title }}</span></li>{%- endif -%}
+            {%- if duck != blank -%}<li><span>{{ duck.title }}</span></li>{%- endif -%}
+          {%- elsif mv -%}
+            <li><span>{{ mousse.title }} {{ mv.title }}</span><span class="home-set__part-price">{{ mv.price | money }}</span></li>
+          {%- endif -%}
+          {%- if sponge != blank and sv == nil -%}
+            <li><span>{{ sponge.title }}</span><span class="home-set__part-price">{{ sponge.selected_or_first_available_variant.price | money }}</span></li>
+          {%- endif -%}
+          {%- if duck != blank and sv == nil -%}
+            <li><span>{{ duck.title }}</span><span class="home-set__part-price">{{ duck.selected_or_first_available_variant.price | money }}</span></li>
+          {%- endif -%}
+        </ul>
+        {%- if sv -%}
+          <p class="home-set__total t-subline t-bold"><span>Set-Preis</span> <span class="home-set__total-price">{{ sv.price | money }}</span></p>
+          {%- if section.settings.set_note != blank -%}<p class="home-set__note">{{ section.settings.set_note }}</p>{%- endif -%}
+          {%- render 'tax-note' -%}
+          {%- assign fid = 'HomeSet-' | append: section.id | append: '-' | append: block.id -%}
+          {%- form 'product', set_product, id: fid, class: 'home-set__form', data-home-set: sv.id -%}
+            <input type="hidden" name="items[0][id]" value="{{ sv.id }}" data-home-set-part="base" data-home-set-name="Set" data-price="{{ sv.price }}">
+            <input type="hidden" name="items[0][quantity]" value="1">
+            <button class="button home-set__add" type="submit"{% unless ok %} disabled{% endunless %}>{% if ok %}<span data-home-set-label data-label="Set in den Warenkorb" data-label-complete="Set liegt im Warenkorb">Set in den Warenkorb</span><span class="visually-hidden">: {{ block.settings.name }}</span>{% else %}Gerade nicht lieferbar{% endif %}</button>
+          {%- endform -%}
+          {%- if ok -%}
+            <a class="button button--outline home-set__checkout" href="{{ routes.cart_url }}/{{ sv.id }}:1" data-home-set-checkout>Direkt zur Kasse<span class="visually-hidden">: Set {{ block.settings.name }}</span></a>
+          {%- endif -%}
+        {%- elsif mv -%}
+          <p class="home-set__total t-subline t-bold"><span>Zusammen</span> <span class="home-set__total-price" data-home-set-total>{{ total | money }}</span></p>
+          <p class="home-set__unit" data-home-set-unit>darin {{ mousse.title }} {{ mv.title }}: {% render 'unit-price', variant: mv %}</p>
+          {%- if section.settings.set_note != blank -%}<p class="home-set__note">{{ section.settings.set_note }}</p>{%- endif -%}
+          {%- render 'tax-note' -%}
+          {%- assign fid = 'HomeSet-' | append: section.id | append: '-' | append: block.id -%}
+          {%- form 'product', mousse, id: fid, class: 'home-set__form', data-home-set: mv.id -%}
+            <input type="hidden" name="items[0][id]" value="{{ mv.id }}" data-home-set-part="base" data-home-set-name="Duschmousse" data-price="{{ mv.price }}">
+            <input type="hidden" name="items[0][quantity]" value="1">
+            {%- if sponge != blank -%}
+              <input type="hidden" name="items[1][id]" value="{{ sponge.selected_or_first_available_variant.id }}" data-home-set-part="extra" data-home-set-name="Schwamm" data-price="{{ sponge.selected_or_first_available_variant.price }}">
+              <input type="hidden" name="items[1][quantity]" value="1">
+            {%- endif -%}
+            {%- if duck != blank -%}
+              <input type="hidden" name="items[2][id]" value="{{ duck.selected_or_first_available_variant.id }}" data-home-set-part="extra" data-home-set-name="Ente" data-price="{{ duck.selected_or_first_available_variant.price }}">
+              <input type="hidden" name="items[2][quantity]" value="1">
+            {%- endif -%}
+            <button class="button home-set__add" type="submit"{% unless ok %} disabled{% endunless %}>{% if ok %}<span data-home-set-label data-label="Set in den Warenkorb" data-label-complete="Schon komplett im Warenkorb">Set in den Warenkorb</span><span class="visually-hidden">: {{ block.settings.name }}</span>{% else %}Gerade nicht komplett lieferbar{% endif %}</button>
+          {%- endform -%}
+          {%- if ok -%}
+            {%- liquid
+              assign permalink = mv.id | append: ':1'
+              if sponge != blank
+                assign permalink = permalink | append: ',' | append: sponge.selected_or_first_available_variant.id | append: ':1'
+              endif
+              if duck != blank
+                assign permalink = permalink | append: ',' | append: duck.selected_or_first_available_variant.id | append: ':1'
+              endif
+            -%}
+            <a class="button button--outline home-set__checkout" href="{{ routes.cart_url }}/{{ permalink }}" data-home-set-checkout>Direkt zur Kasse<span class="visually-hidden">: Set {{ block.settings.name }}</span></a>
+          {%- endif -%}
+        {%- endif -%}
+      </div>
+    </div>
+  {%- endfor -%}
+  {%- if section.settings.next_label != blank -%}
+    <p class="home-next t-body"><a class="text-link" href="{{ section.settings.next_link | default: '#galerie' }}">{{ section.settings.next_label }}</a></p>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Startseite: Feelgood-Set",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Überschrift", "default": "Das Feelgood-Set" },
+    { "type": "textarea", "id": "text", "label": "Eine Zeile unter der Überschrift (Subline)", "default": "Duschmousse, Netzschwamm und Badeente in den Farben deiner Sorte." },
+    { "type": "text", "id": "tabs_label", "label": "Name der Farbwahl für Screenreader", "default": "Sorte des Sets" },
+    { "type": "text", "id": "set_note", "label": "Set-Vorteil (leer lassen, wenn es keinen gibt)", "info": "Nur eintragen, was im Shop wirklich gilt, z. B. ein freigegebener Set-Preis." },
+    { "type": "text", "id": "next_label", "label": "Letzte Zeile, führt zur nächsten Sektion", "default": "Mehr aus der Soapsister-Welt" },
+    { "type": "text", "id": "next_link", "label": "Ziel der letzten Zeile", "default": "#galerie" },
+    { "type": "text", "id": "anchor", "label": "Anker", "default": "zubehoer" }
+  ],
+  "blocks": [
+    { "type": "set", "name": "Sorte", "limit": 4, "settings": [
+      { "type": "text", "id": "name", "label": "Sorte", "default": "Lollipop" },
+      { "type": "select", "id": "colour", "label": "Farbe", "default": "pink", "options": [ { "value": "pink", "label": "Rosa (Lollipop)" }, { "value": "grey", "label": "Weiß (Coconut)" }, { "value": "blue", "label": "Blau (Marshmallow)" } ] },
+      { "type": "product", "id": "mousse", "label": "Duschmousse" },
+      { "type": "product", "id": "sponge", "label": "Netzschwamm" },
+      { "type": "product", "id": "duck", "label": "Badeente" },
+      { "type": "product", "id": "set_product", "label": "Set als eigenes Produkt (optional)", "info": "Im Shop gibt es feelgood-set-<sorte>. Gewählt, kommt das Set als ein Artikel zum Set-Preis in den Warenkorb. Leer: die drei Teile einzeln." },
+      { "type": "image_picker", "id": "image", "label": "Set-Bild (ersetzt das Bild aus dem Theme, 4:5)" },
+      { "type": "text", "id": "photo", "label": "Set-Bild aus dem Theme, Name ohne Größe", "default": "photo-set-lollipop", "info": "Nutzt <Name>-800.webp und <Name>-1600.webp." },
+      { "type": "text", "id": "alt", "label": "Bildbeschreibung" }
+    ] }
+  ],
+  "presets": [{
+    "name": "Startseite: Feelgood-Set",
+    "blocks": [
+      { "type": "set", "settings": { "name": "Lollipop", "colour": "pink", "photo": "photo-set-lollipop", "alt": "Feelgood-Set Lollipop: Tiegel, rosa Badeente und rosa Netzschwamm auf drei rosa Podesten" } },
+      { "type": "set", "settings": { "name": "Coconut", "colour": "grey", "photo": "photo-set-coconut", "alt": "Feelgood-Set Coconut: Tiegel, weiße Badeente und weißer Netzschwamm auf drei cremefarbenen Podesten" } },
+      { "type": "set", "settings": { "name": "Marshmallow", "colour": "blue", "photo": "photo-set-marshmallow", "alt": "Feelgood-Set Marshmallow: Tiegel, blaue Badeente und blauer Netzschwamm auf drei hellblauen Podesten" } }
+    ]
+  }]
+}
+{% endschema %}

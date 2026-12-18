@@ -1,0 +1,493 @@
+{%- liquid
+  assign mousse = collections['duschmousse']
+  assign accessories = collections['zubehoer']
+  assign mousse_handles = mousse.products | map: 'handle' | join: ','
+  assign mousse_handles = ',' | append: mousse_handles | append: ','
+  assign threshold = settings.free_shipping_threshold | default: section.settings.free_shipping_threshold | default: 0
+  assign threshold_cents = threshold | times: 100 | round
+  assign set_text = settings.set_discount_text | default: section.settings.set_discount_text
+  assign shipping_url = shop.shipping_policy.url | default: '/policies/shipping-policy'
+  assign refund_url = shop.refund_policy.url | default: '/policies/refund-policy'
+-%}
+<section class="page cart-page" data-cart-page aria-labelledby="CartTitle-{{ section.id }}">
+  <h1 class="page__title cart-page__title" id="CartTitle-{{ section.id }}">{{ section.settings.heading }}</h1>
+
+  {%- if cart.item_count > 0 -%}
+    {%- liquid
+      comment
+        Je Zeile: Farbe und Art (mousse, sponge, duck). Daraus entstehen Set-Hinweis und Zubehör-Vorschlag,
+        nach denselben Regeln wie im Drawer (assets/theme.js).
+      endcomment
+      assign cart_handles = ','
+      assign mousse_colours = ','
+      assign sponge_colours = ','
+      assign duck_colours = ','
+      assign line_keys = ''
+      for item in cart.items
+        assign c = item.product.metafields.soapsister.colour.value | default: 'grey' | handleize
+        assign hkey = ',' | append: item.product.handle | append: ','
+        assign cart_handles = cart_handles | append: item.product.handle | append: ','
+        assign t = item.product.title | downcase
+        assign k = item.product.metafields.soapsister.kind.value
+        if mousse_handles contains hkey
+          assign k = 'mousse'
+        elsif k == blank
+          if t contains 'ente'
+            assign k = 'duck'
+          elsif t contains 'schwamm'
+            assign k = 'sponge'
+          else
+            assign k = 'accessory'
+          endif
+        endif
+        case k
+          when 'mousse'
+            assign mousse_colours = mousse_colours | append: c | append: ','
+          when 'sponge'
+            assign sponge_colours = sponge_colours | append: c | append: ','
+          when 'duck'
+            assign duck_colours = duck_colours | append: c | append: ','
+        endcase
+        assign line_keys = line_keys | append: k | append: ':' | append: c | append: '|'
+      endfor
+
+      assign set_message = ''
+      assign set_colour = ''
+      assign set_done = false
+      assign mousse_list = mousse_colours | split: ','
+      for c in mousse_list
+        if c == blank
+          continue
+        endif
+        assign ckey = ',' | append: c | append: ','
+        case c
+          when 'pink'
+            assign cname = ' in Rosa'
+          when 'grey'
+            assign cname = ' in Weiß'
+          when 'blue'
+            assign cname = ' in Blau'
+          else
+            assign cname = ''
+        endcase
+        if set_message == blank or sponge_colours contains ckey and duck_colours contains ckey
+          assign set_colour = c
+        endif
+        if sponge_colours contains ckey and duck_colours contains ckey
+          assign set_message = 'Das ist dein Feelgood-Set' | append: cname | append: '.'
+          if set_text != blank
+            assign set_message = set_message | append: ' ' | append: set_text
+          endif
+          assign set_done = true
+          break
+        elsif sponge_colours contains ckey and set_message == blank
+          assign set_message = 'Für dein Feelgood-Set' | append: cname | append: ' fehlt noch die Badeente.'
+        elsif duck_colours contains ckey and set_message == blank
+          assign set_message = 'Für dein Feelgood-Set' | append: cname | append: ' fehlt noch der Netzschwamm.'
+        elsif set_message == blank
+          assign set_message = 'Mit Netzschwamm und Badeente' | append: cname | append: ' wird daraus dein Feelgood-Set.'
+        endif
+      endfor
+
+      comment
+        Zubehör: Mousse im Korb schlägt Schwamm und Ente in ihrer Farbe vor, Zubehör ohne Mousse die passende Mousse. Höchstens zwei.
+      endcomment
+      assign upsell_list = ','
+      assign upsell_count = 0
+      assign upsell_colour = ''
+      for item in cart.items
+        assign c = item.product.metafields.soapsister.colour.value | default: 'grey' | handleize
+        assign ckey = ',' | append: c | append: ','
+        assign hkey = ',' | append: item.product.handle | append: ','
+        if mousse_handles contains hkey
+          assign pool = accessories.products
+        elsif mousse_colours contains ckey
+          continue
+        else
+          assign pool = mousse.products
+        endif
+        for p in pool
+          assign pc = p.metafields.soapsister.colour.value | default: 'grey' | handleize
+          assign pkey = ',' | append: p.handle | append: ','
+          if upsell_count < 2 and p.available and pc == c
+            unless cart_handles contains pkey or upsell_list contains pkey
+              assign upsell_list = upsell_list | append: p.handle | append: ','
+              assign upsell_count = upsell_count | plus: 1
+              if upsell_colour == blank
+                assign upsell_colour = c
+              endif
+            endunless
+          endif
+        endfor
+      endfor
+      assign upsell_handles = upsell_list | split: ','
+      assign upsell_pool = accessories.products | concat: mousse.products
+      assign kinds = line_keys | split: '|'
+    -%}
+
+    <div class="cart-page__grid">
+      <div class="cart-page__main">
+        {%- form 'cart', cart, class: 'cart-page__form', id: 'CartForm' -%}
+          <ul class="cart-lines" role="list">
+            {%- for item in cart.items -%}
+              {%- liquid
+                assign parts = kinds[forloop.index0] | split: ':'
+                assign k = parts[0]
+                assign c = parts[1]
+                case c
+                  when 'pink'
+                    assign cname = 'Rosa'
+                  when 'grey'
+                    assign cname = 'Weiß'
+                  when 'blue'
+                    assign cname = 'Blau'
+                  else
+                    assign cname = ''
+                endcase
+                comment
+                  Größe in .t-unit: die Micro-Rolle setzt Versalien, Einheiten bleiben klein ("250 g").
+                endcomment
+                assign meta = ''
+                unless item.product_has_only_default_variant
+                  assign vt = item.variant.title | escape
+                  assign meta = '<span class="t-unit">' | append: vt | append: '</span>'
+                endunless
+                if k != 'mousse' and cname != blank
+                  if meta != blank
+                    assign meta = meta | append: ', '
+                  endif
+                  assign meta = meta | append: cname
+                endif
+                assign qid = 'Quantity-' | append: section.id | append: '-' | append: forloop.index
+                case c
+                  when 'pink'
+                    assign tw = 'rosa'
+                    assign tm = 'lollipop'
+                  when 'blue'
+                    assign tw = 'blau'
+                    assign tm = 'marshmallow'
+                  else
+                    assign tw = 'weiss'
+                    assign tm = 'coconut'
+                endcase
+                case k
+                  when 'mousse'
+                    assign tk = tm
+                  when 'sponge'
+                    assign tk = 'schwamm-' | append: tw
+                  when 'duck'
+                    assign tk = 'ente-' | append: tw
+                  else
+                    assign tk = ''
+                endcase
+              -%}
+              <li class="cart-line cart-tint--{{ c }}" data-line="{{ item.key }}">
+                <a class="cart-line__media" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+                  {%- if tk != blank -%}
+                    <img src="{{ 'photo-thumb-' | append: tk | append: '-400.webp' | asset_url }}" srcset="{{ 'photo-thumb-' | append: tk | append: '-400.webp' | asset_url }} 400w, {{ 'photo-thumb-' | append: tk | append: '-800.webp' | asset_url }} 800w" sizes="(max-width: 600px) 80px, 128px" alt="" width="400" height="400" loading="lazy">
+                  {%- elsif item.image -%}
+                    <img src="{{ item.image | image_url: width: 240 }}" srcset="{{ item.image | image_url: width: 120 }} 120w, {{ item.image | image_url: width: 240 }} 240w" sizes="(max-width: 600px) 80px, 120px" alt="" width="{{ item.image.width }}" height="{{ item.image.height }}" loading="lazy">
+                  {%- endif -%}
+                </a>
+                <div class="cart-line__info">
+                  <h2 class="cart-line__name"><a href="{{ item.url }}">{{ item.product.title }}</a></h2>
+                  {%- if meta != blank -%}<p class="cart-line__meta">{{ meta }}</p>{%- endif -%}
+                  <p class="cart-line__each">{% if item.quantity > 1 %}{{ item.final_price | money }} je Stück {% endif %}{% render 'unit-price', variant: item %}</p>
+                </div>
+                <p class="cart-line__price">
+                  {%- if item.original_line_price != item.final_line_price -%}
+                    <s><span class="visually-hidden">Statt </span>{{ item.original_line_price | money }}</s>
+                  {%- endif -%}
+                  <span>{{ item.final_line_price | money }}</span>
+                </p>
+                <div class="cart-line__actions">
+                  <div class="qty qty--field">
+                    <button class="qty__btn" type="button" data-step="-1" aria-label="Eins weniger: {{ item.product.title | escape }}">−</button>
+                    <label class="visually-hidden" for="{{ qid }}">Menge für {{ item.product.title }}</label>
+                    <input class="qty__input" type="number" id="{{ qid }}" name="updates[]" value="{{ item.quantity }}" min="0" inputmode="numeric" data-cart-qty data-key="{{ item.key }}">
+                    <button class="qty__btn" type="button" data-step="1" aria-label="Eins mehr: {{ item.product.title | escape }}">+</button>
+                  </div>
+                  <a class="cart-line__remove" href="{{ item.url_to_remove }}" data-remove="{{ item.key }}">Entfernen<span class="visually-hidden"> {{ item.product.title }}</span></a>
+                </div>
+              </li>
+            {%- endfor -%}
+          </ul>
+          <button class="button button--quiet cart__update" type="submit" name="update">Warenkorb aktualisieren</button>
+        {%- endform -%}
+
+        {%- comment -%}
+          Eine Empfehlung wie im Drawer: der Set-Satz ist der Titel, darunter nur die fehlenden Teile.
+          Ist das Set komplett und fehlt nichts, bleibt eine ruhige Zeile ohne Knopf.
+        {%- endcomment -%}
+        {%- liquid
+          assign suggest_title = section.settings.upsell_heading
+          assign suggest_done = false
+          if set_message != blank
+            if set_done and upsell_count == 0
+              assign suggest_title = set_message
+              assign suggest_done = true
+            elsif set_done == false and upsell_count > 0 and upsell_colour == set_colour
+              assign suggest_title = set_message
+            endif
+          endif
+        -%}
+        {%- if upsell_count > 0 or suggest_done -%}
+          <div class="cart-upsell cart-upsell--page{% if suggest_done %} cart-upsell--done{% endif %}{% if set_colour != blank %} cart-tint--{{ set_colour }}{% endif %}" aria-labelledby="CartUpsellTitle-{{ section.id }}" role="region">
+            <p class="cart-upsell__title" id="CartUpsellTitle-{{ section.id }}">{{ suggest_title }}</p>
+            {%- if upsell_count > 0 -%}
+            <ul class="cart-upsell__list" role="list">
+              {%- for h in upsell_handles -%}
+                {%- if h == blank -%}{%- continue -%}{%- endif -%}
+                {%- for p in upsell_pool -%}
+                  {%- if p.handle != h -%}{%- continue -%}{%- endif -%}
+                  {%- assign v = p.selected_or_first_available_variant -%}
+                  {%- assign pc = p.metafields.soapsister.colour.value | default: 'grey' | handleize -%}
+                  {%- liquid
+                    assign fid = 'CartUpsell-' | append: p.handle
+                    case pc
+                      when 'pink'
+                        assign tw = 'rosa'
+                        assign tm = 'lollipop'
+                      when 'blue'
+                        assign tw = 'blau'
+                        assign tm = 'marshmallow'
+                      else
+                        assign tw = 'weiss'
+                        assign tm = 'coconut'
+                    endcase
+                    assign pt = p.title | downcase
+                    assign pkey = ',' | append: p.handle | append: ','
+                    assign tk = ''
+                    if mousse_handles contains pkey
+                      assign tk = tm
+                    elsif pt contains 'ente' or p.metafields.soapsister.kind.value == 'duck'
+                      assign tk = 'ente-' | append: tw
+                    elsif pt contains 'schwamm' or p.metafields.soapsister.kind.value == 'sponge'
+                      assign tk = 'schwamm-' | append: tw
+                    endif
+                  -%}
+                  <li class="cart-upsell__card cart-tint--{{ pc }}">
+                    <a class="cart-upsell__media" href="{{ p.url }}" tabindex="-1" aria-hidden="true">
+                      {%- if tk != blank -%}
+                        <img src="{{ 'photo-thumb-' | append: tk | append: '-400.webp' | asset_url }}" alt="" width="400" height="400" loading="lazy">
+                      {%- elsif p.featured_image -%}<img src="{{ p.featured_image | image_url: width: 240 }}" alt="" width="{{ p.featured_image.width }}" height="{{ p.featured_image.height }}" loading="lazy">{%- endif -%}
+                    </a>
+                    <div class="cart-upsell__text">
+                      <a class="cart-upsell__name" href="{{ p.url }}">{{ p.title }}</a>
+                      <p class="cart-upsell__price">{% unless p.has_only_default_variant %}{{ v.title }}, {% endunless %}{{ v.price | money }} {% render 'unit-price', variant: v %}</p>
+                      {%- render 'tax-note' -%}
+                    </div>
+                    {%- form 'product', p, id: fid, class: 'cart-upsell__form' -%}
+                      <input type="hidden" name="id" value="{{ v.id }}">
+                      <input type="hidden" name="quantity" value="1">
+                      <button class="button button--small button--outline cart-add" type="submit">Hinzufügen<span class="visually-hidden">: {{ p.title }}</span></button>
+                    {%- endform -%}
+                  </li>
+                {%- endfor -%}
+              {%- endfor -%}
+            </ul>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        <div class="cart-page__bar" aria-hidden="false">
+          <div class="cart-page__bar-total"><span>Zwischensumme</span> <strong>{{ cart.total_price | money }}</strong>{%- render 'page-tax-note', text: section.settings.tax_note, url: shop.shipping_policy.url -%}</div>
+          <button class="button cart-page__bar-button" type="submit" name="checkout" form="CartForm">Zur Kasse</button>
+        </div>
+      </div>
+
+      <div class="cart-page__summary" role="region" aria-labelledby="CartSummary-{{ section.id }}">
+        <h2 class="cart-page__summary-title t-micro t-bold" id="CartSummary-{{ section.id }}">Übersicht</h2>
+        {%- if threshold_cents > 0 -%}
+          {%- liquid
+            assign rest = threshold_cents | minus: cart.total_price
+            assign now = cart.total_price
+            if now > threshold_cents
+              assign now = threshold_cents
+            endif
+            assign pct = now | times: 100 | divided_by: threshold_cents
+          -%}
+          <div class="cart-ship{% if rest <= 0 %} is-done{% endif %}">
+            <p class="cart-ship__text">{% if rest > 0 %}Noch {{ rest | money }} bis zum kostenlosen Versand{% else %}Der Versand ist kostenlos{% endif %}</p>
+            <div class="cart-ship__bar" role="progressbar" aria-label="Fortschritt bis zum kostenlosen Versand" aria-valuemin="0" aria-valuemax="{{ threshold_cents }}" aria-valuenow="{{ now }}"><span class="cart-ship__fill" style="width: {{ pct }}%"></span></div>
+          </div>
+        {%- endif -%}
+        <dl class="cart-sum">
+          <div class="cart-sum__row cart-sum__row--total"><dt>Zwischensumme</dt><dd>{{ cart.total_price | money }}</dd></div>
+        </dl>
+        {%- render 'page-tax-note', text: section.settings.tax_note, url: shop.shipping_policy.url -%}
+        {%- if section.settings.checkout_hint != blank -%}<p class="cart-foot__hint">{{ section.settings.checkout_hint }}</p>{%- endif -%}
+        <button class="button cart-page__checkout" type="submit" name="checkout" form="CartForm">Zur Kasse</button>
+        <div class="cart-page__service">
+          {%- if section.settings.delivery_text != blank -%}<p class="cart-foot__note">{{ section.settings.delivery_text }}</p>{%- endif -%}
+          {%- if shop.enabled_payment_types.size > 0 -%}
+            <ul class="cart-pay" role="list" aria-label="Zahlarten">
+              {%- for type in shop.enabled_payment_types -%}
+                <li>{{ type | payment_type_svg_tag: class: 'cart-pay__icon' }}</li>
+              {%- endfor -%}
+            </ul>
+          {%- elsif section.settings.payment_text != blank -%}
+            <p class="cart-pay-text">{{ section.settings.payment_text }}</p>
+          {%- endif -%}
+          <p class="cart-foot__note">Du hast 14 Tage Widerrufsrecht. Details in der <a href="{{ refund_url }}">Widerrufsbelehrung</a>.</p>
+        </div>
+      </div>
+    </div>
+  {%- else -%}
+    <div class="cart-page__empty">
+      <p class="cart-empty__text">{{ section.settings.empty_text }}</p>
+      {%- if mousse.products.size > 0 -%}
+        <h2 class="visually-hidden">Unsere Sorten</h2>
+        {%- comment -%} Dieselbe Sortenkarte wie die Bühne (home-shop.liquid): Packshot auf dem Podest, Größen nebeneinander. {%- endcomment -%}
+        {%- assign packshots = 'lollipop,coconut,marshmallow' | split: ',' -%}
+        <div class="home-shop__grid cart-page__empty-grid">
+          {%- for product in mousse.products limit: 3 -%}
+            {%- liquid
+              assign colour = product.metafields.soapsister.colour.value | default: 'grey' | handleize
+              assign scent = product.metafields.soapsister.scent.value
+              assign current = product.selected_or_first_available_variant
+              assign name = product.title | remove: 'Duschmousse ' | strip
+              assign kind = product.title | remove: name | strip | default: product.type
+              assign fid = 'CartEmpty-' | append: section.id | append: '-' | append: product.id
+              assign p800 = 'photo-packshot-' | append: product.handle | append: '-800.webp'
+              assign p1600 = 'photo-packshot-' | append: product.handle | append: '-1600.webp'
+            -%}
+            <article class="home-card home-tone--{{ colour }}">
+              <a class="home-card__media" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+                {%- if packshots contains product.handle -%}
+                  <img src="{{ p800 | asset_url }}" srcset="{{ p800 | asset_url }} 800w, {{ p1600 | asset_url }} 1600w" sizes="(min-width: 900px) 31vw, 40vw" alt="" width="800" height="1000" loading="lazy">
+                {%- elsif product.featured_image -%}
+                  <img src="{{ product.featured_image | image_url: width: 800 }}" alt="" width="{{ product.featured_image.width }}" height="{{ product.featured_image.height }}" loading="lazy">
+                {%- endif -%}
+              </a>
+              <div class="home-card__body">
+                <div class="home-card__head">
+                  {%- if kind != blank -%}<p class="home-card__kind t-micro">{{ kind }}</p>{%- endif -%}
+                  <h3 class="home-card__title t-headline"><a href="{{ product.url }}">{{ name }}</a></h3>
+                  {%- if scent != blank -%}<p class="home-card__scent t-body"><span class="home-swatch" aria-hidden="true"></span>Duftet nach {{ scent }}</p>{%- endif -%}
+                </div>
+                {%- form 'product', product, id: fid, class: 'home-card__form' -%}
+                  {%- if product.has_only_default_variant -%}
+                    <input type="hidden" name="id" value="{{ current.id }}">
+                    {%- if product.price > 0 -%}<p class="home-card__price t-bold">{{ product.price | money }} {% render 'unit-price', variant: current %}</p>{%- endif -%}
+                  {%- else -%}
+                    <fieldset class="home-seg">
+                      <legend class="visually-hidden">Größe für {{ name }}</legend>
+                      {%- for variant in product.variants -%}
+                        <input class="visually-hidden home-seg__input" type="radio" name="id" id="ce-{{ section.id }}-{{ variant.id }}" value="{{ variant.id }}"{% if variant.id == current.id %} checked{% endif %}{% unless variant.available %} disabled{% endunless %}>
+                        <label class="home-seg__option" for="ce-{{ section.id }}-{{ variant.id }}">
+                          <span class="home-seg__size">{{ variant.title }}</span>
+                          {%- if variant.price > 0 -%}<span class="home-seg__price">{{ variant.price | money }}</span>{% render 'unit-price', variant: variant %}{%- endif -%}
+                          {%- unless variant.available -%}<span class="home-seg__soldout">ausverkauft</span>{%- endunless -%}
+                        </label>
+                      {%- endfor -%}
+                    </fieldset>
+                  {%- endif -%}
+                  {%- render 'tax-note' -%}
+                  <button class="button home-card__add" type="submit"{% unless product.available %} disabled{% endunless %}>{% if product.available %}In den Warenkorb<span class="visually-hidden">: {{ product.title }}</span>{% else %}Ausverkauft{% endif %}</button>
+                {%- endform -%}
+                <a class="text-link home-card__more" href="{{ product.url }}">Mehr zu {{ name }}</a>
+              </div>
+            </article>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+      <p class="cart-page__more">
+        <a class="button" href="{{ mousse.url | default: routes.collections_url }}">Alle Düfte ansehen</a>
+        <a class="text-link" href="{{ routes.collections_url }}">Alle Produkte ansehen</a>
+      </p>
+    </div>
+  {%- endif -%}
+</section>
+
+<script>
+  // Fokus nach dem Neuladen von /cart (Menge geändert oder entfernt): dieselbe Zeile und derselbe Knopf,
+  // sonst die Zeile an derselben Stelle, sonst die Überschrift. Ohne sessionStorage bleibt der Fokus beim Browser.
+  (function () {
+    var FOCUS_KEY = 'soapsister:cart-focus';
+    try {
+      var saved = JSON.parse(window.sessionStorage.getItem(FOCUS_KEY) || 'null');
+      window.sessionStorage.removeItem(FOCUS_KEY);
+      if (!saved) return;
+      var page = document.querySelector('[data-cart-page]');
+      if (!page) return;
+      var rows = Array.prototype.slice.call(page.querySelectorAll('[data-line]'));
+      var row = rows.filter(function (r) { return r.getAttribute('data-line') === saved.key; })[0];
+      var target = row && ((saved.step && row.querySelector('[data-step="' + saved.step + '"]')) || row.querySelector('[data-cart-qty]'));
+      if (!target && rows.length) target = rows[Math.min(saved.index || 0, rows.length - 1)].querySelector('[data-cart-qty]');
+      if (!target) { target = document.getElementById('CartTitle-{{ section.id }}'); if (target) target.setAttribute('tabindex', '-1'); }
+      if (target) target.focus();
+    } catch (err) { /* nichts wiederherstellen */ }
+  })();
+</script>
+
+{%- if cart.item_count > 0 -%}
+<script>
+  (function () {
+    var form = document.getElementById('CartForm');
+    if (!form || !window.fetch) return;
+    form.classList.add('is-auto');
+    var remember = function (key, el) {
+      try {
+        var FOCUS_KEY = 'soapsister:cart-focus';
+        var rows = Array.prototype.slice.call(form.querySelectorAll('[data-line]'));
+        var row = el && el.closest('[data-line]');
+        var step = el && el.getAttribute('data-step');
+        window.sessionStorage.setItem(FOCUS_KEY, JSON.stringify({ key: key, step: step || '', index: Math.max(0, rows.indexOf(row)) }));
+      } catch (err) { /* nichts merken */ }
+    };
+    // Menge ändern oder entfernen über /cart/change.js, danach die Seite neu laden. Ohne JS sendet das Formular updates[].
+    var change = function (key, qty, fallback, el) {
+      form.setAttribute('aria-busy', 'true');
+      remember(key, el);
+      fetch('/cart/change.js', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ id: key, quantity: Math.max(0, qty) }) })
+        .then(function (r) { if (!r.ok) throw new Error('change'); document.dispatchEvent(new CustomEvent('cart:updated')); window.location.reload(); })
+        .catch(fallback);
+    };
+    var timer;
+    form.addEventListener('click', function (event) {
+      var step = event.target.closest('[data-step]');
+      if (step) {
+        var input = step.parentNode.querySelector('[data-cart-qty]');
+        input.value = Math.max(0, Number(input.value || 0) + Number(step.dataset.step));
+        window.clearTimeout(timer);
+        timer = window.setTimeout(function () { change(input.dataset.key, Number(input.value), function () { form.submit(); }, step); }, 250);
+        return;
+      }
+      var remove = event.target.closest('[data-remove]');
+      if (remove) {
+        event.preventDefault();
+        change(remove.dataset.remove, 0, function () { window.location.href = remove.href; }, remove);
+      }
+    });
+    form.addEventListener('change', function (event) {
+      if (!event.target.matches('[data-cart-qty]')) return;
+      window.clearTimeout(timer);
+      var input = event.target;
+      timer = window.setTimeout(function () { change(input.dataset.key, Number(input.value), function () { form.submit(); }, input); }, 300);
+    });
+  })();
+</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Warenkorb",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Überschrift", "default": "Dein Warenkorb" },
+    {
+      "type": "text",
+      "id": "tax_note",
+      "label": "Steuer- und Versandhinweis (nur für diese Seite)",
+      "info": "Leer lassen, dann gilt der Hinweis aus den Theme-Einstellungen (Preise und Recht). [Versand] wird zum Link auf die Versandrichtlinie."
+    },
+    { "type": "text", "id": "delivery_text", "label": "Lieferzeit", "default": "Lieferzeit innerhalb Deutschlands 1 bis 3 Werktage mit DHL" },
+    { "type": "number", "id": "free_shipping_threshold", "label": "Gratisversand ab (Euro, leer = keine Anzeige)", "info": "Noch offen beim Kunden (Versand-Dokument: ab XX €). Nur eintragen, wenn der Shop ab diesem Betrag wirklich kostenlos versendet. Eine Theme-Einstellung free_shipping_threshold hat Vorrang." },
+    { "type": "text", "id": "set_discount_text", "label": "Set-Vorteil (leer = keine Anzeige)", "info": "Erscheint nur, wenn Mousse, Schwamm und Ente einer Farbe im Warenkorb liegen." },
+    { "type": "text", "id": "payment_text", "label": "Zahlarten als Text (nur ohne Shopify-Zahlungssymbole)", "default": "Zahlarten: PayPal, Apple Pay, Kreditkarte, Klarna Rechnung, Geschenkkarte", "info": "Aus dem Versand-Dokument des Kunden. Vor dem Start mit dem Checkout abgleichen." },
+    { "type": "text", "id": "upsell_heading", "label": "Überschrift Zubehör", "default": "Passt dazu", "info": "Bis zu zwei fehlende Teile in der Farbe der Produkte im Warenkorb: Schwamm und Ente zur Mousse, die Mousse zum Zubehör. Fehlt ein Teil zum Feelgood-Set, steht der Set-Satz als Titel." },
+    { "type": "text", "id": "checkout_hint", "label": "Hinweis unter der Summe (leer = keine Anzeige)", "info": "Zum Beispiel ein Hinweis auf Rabattcodes im Checkout. Erst eintragen, wenn es wirklich Codes gibt." },
+    { "type": "text", "id": "empty_text", "label": "Text bei leerem Warenkorb", "default": "Noch nichts drin. Such dir eine Sorte aus." }
+  ]
+}
+{% endschema %}

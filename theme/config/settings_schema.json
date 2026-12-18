@@ -1,0 +1,28 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Soapsister",
+    "theme_version": "1.0.0",
+    "theme_author": "Globalist",
+    "theme_documentation_url": "https://globalists.de",
+    "theme_support_url": "https://globalists.de"
+  },
+  {
+    "name": "Preise und Recht",
+    "settings": [
+      {
+        "type": "text",
+        "id": "tax_note",
+        "label": "Hinweis an Preisen",
+        "default": "inkl. MwSt., zzgl.",
+        "info": "Für Kleinunternehmer z. B.: Kein Ausweis der Umsatzsteuer nach § 19 UStG, zzgl."
+      },
+      {
+        "type": "text",
+        "id": "tax_note_link",
+        "label": "Verlinktes Wort (führt zur Versand-Richtlinie)",
+        "default": "Versand"
+      }
+    ]
+  }
+]

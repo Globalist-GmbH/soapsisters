@@ -1,0 +1,35 @@
+{%- paginate collection.products by section.settings.per_page -%}
+<section class="page collection" aria-labelledby="CollectionTitle-{{ section.id }}">
+  <header class="page__head">
+    <h1 class="page__title" id="CollectionTitle-{{ section.id }}">{{ collection.title }}</h1>
+    {%- if collection.description != blank -%}
+      <div class="rte page__lead">{{ collection.description }}</div>
+    {%- endif -%}
+  </header>
+
+  {%- if collection.products.size > 0 -%}
+    <h2 class="visually-hidden">Produkte</h2>
+    <div class="shop__grid page-grid">
+      {%- for product in collection.products -%}
+        {%- render 'product-card', product: product, section_id: section.id -%}
+      {%- endfor -%}
+    </div>
+    {%- render 'page-pagination', paginate: paginate -%}
+  {%- else -%}
+    <div class="page__empty">
+      <p class="page__lead">{{ section.settings.empty_text }}</p>
+      <a class="button" href="{{ routes.collections_url }}">Alle Produkte ansehen</a>
+    </div>
+  {%- endif -%}
+</section>
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "Kollektion",
+  "settings": [
+    { "type": "range", "id": "per_page", "label": "Produkte pro Seite", "min": 6, "max": 24, "step": 3, "default": 12 },
+    { "type": "text", "id": "empty_text", "label": "Text ohne Produkte", "default": "In dieser Kollektion gibt es gerade keine Produkte." }
+  ]
+}
+{% endschema %}

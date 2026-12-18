@@ -1,0 +1,80 @@
+<section class="page page--narrow account" aria-labelledby="LoginTitle-{{ section.id }}">
+  <h1 class="page__title" id="LoginTitle-{{ section.id }}">Anmelden</h1>
+
+  {%- form 'customer_login', class: 'page-form', novalidate: 'novalidate' -%}
+    {%- render 'page-form-errors', errors: form.errors, id: 'LoginErrors' -%}
+    {%- liquid
+      comment
+        Falsche Zugangsdaten kommen als Fehler "form" und betreffen beide Felder.
+        Feldfehler (email, password) markieren nur das betroffene Feld.
+      endcomment
+      assign general = false
+      if form.errors contains 'form'
+        assign general = true
+      endif
+      assign err_email = general
+      assign err_password = general
+      assign email_ref = 'LoginErrors'
+      assign password_ref = 'LoginErrors'
+      if form.errors contains 'email'
+        assign err_email = true
+        assign email_ref = 'LoginEmailError'
+      endif
+      if form.errors contains 'password'
+        assign err_password = true
+        assign password_ref = 'LoginPasswordError'
+      endif
+    -%}
+    <label class="page-form__label" for="LoginEmail">E-Mail-Adresse</label>
+    <input class="page-input" type="email" id="LoginEmail" name="customer[email]" autocomplete="email" autocapitalize="off" spellcheck="false" required
+      {%- if err_email %} aria-invalid="true" aria-describedby="{{ email_ref }}"{% endif %}>
+    {%- render 'page-field-error', errors: form.errors, field: 'email', id: 'LoginEmailError' -%}
+    <label class="page-form__label" for="LoginPassword">Passwort</label>
+    <input class="page-input" type="password" id="LoginPassword" name="customer[password]" autocomplete="current-password" required
+      {%- if err_password %} aria-invalid="true" aria-describedby="{{ password_ref }}"{% endif %}>
+    {%- render 'page-field-error', errors: form.errors, field: 'password', id: 'LoginPasswordError' -%}
+    <button class="button" type="submit">Anmelden</button>
+    <p class="page-form__links">
+      <a class="page-link" href="#recover">Passwort vergessen?</a>
+      <a class="page-link" href="{{ routes.account_register_url | default: '/account/register' }}">Konto erstellen</a>
+    </p>
+    {%- if form.errors -%}
+      <script>(function () { var e = document.getElementById('LoginErrors'); if (e) e.focus(); })();</script>
+    {%- endif -%}
+  {%- endform -%}
+
+  <div class="account__recover" id="recover">
+    <h2 class="page__subtitle">Passwort zurücksetzen</h2>
+    {%- form 'recover_customer_password', class: 'page-form' -%}
+      {%- if form.posted_successfully? -%}
+        <p class="page-form__success" role="status">Wir haben dir eine E-Mail mit einem Link zum Zurücksetzen geschickt.</p>
+      {%- else -%}
+        <p class="page-form__hint">Wir schicken dir eine E-Mail, mit der du ein neues Passwort festlegen kannst.</p>
+        {%- render 'page-form-errors', errors: form.errors, id: 'RecoverErrors' -%}
+        <label class="page-form__label" for="RecoverEmail">E-Mail-Adresse</label>
+        <input class="page-input" type="email" id="RecoverEmail" name="email" autocomplete="email" autocapitalize="off" spellcheck="false" required
+          {%- if form.errors %} aria-invalid="true" aria-describedby="RecoverErrors"{% endif %}>
+        <button class="button button--quiet" type="submit">Link anfordern</button>
+        {%- if form.errors -%}
+          <script>(function () { var d = document.getElementById('recover'); if (d) d.scrollIntoView(); var e = document.getElementById('RecoverErrors'); if (e) e.focus(); })();</script>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endform -%}
+  </div>
+
+  {%- if shop.checkout.guest_login -%}
+    <div class="account__guest">
+      <h2 class="page__subtitle">Ohne Konto weiter</h2>
+      {%- form 'guest_login', class: 'page-form' -%}
+        <button class="button button--quiet" type="submit">Als Gast weiter</button>
+      {%- endform -%}
+    </div>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Anmelden",
+  "settings": []
+}
+{% endschema %}

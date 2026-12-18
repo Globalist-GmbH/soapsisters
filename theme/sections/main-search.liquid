@@ -1,0 +1,53 @@
+<section class="page search" aria-labelledby="SearchTitle-{{ section.id }}">
+  <h1 class="page__title" id="SearchTitle-{{ section.id }}">{{ section.settings.heading }}</h1>
+
+  <form class="page-search" action="{{ routes.search_url | default: '/search' }}" method="get" role="search">
+    <label class="page-form__label" for="SearchInput-{{ section.id }}">Suchbegriff</label>
+    <div class="page-search__row">
+      <input class="page-input" type="search" id="SearchInput-{{ section.id }}" name="q" value="{{ search.terms | escape }}" autocomplete="off">
+      <input type="hidden" name="options[prefix]" value="last">
+      <button class="button" type="submit">Suchen</button>
+    </div>
+  </form>
+
+  {%- if search.performed -%}
+    {%- paginate search.results by 12 -%}
+      {%- if search.results_count == 0 -%}
+        <p class="page__lead" role="status">Für „{{ search.terms | escape }}“ haben wir nichts gefunden. Probier einen anderen Begriff.</p>
+      {%- else -%}
+        <p class="page__lead" role="status">
+          {%- if search.results_count == 1 -%}1 Ergebnis{%- else -%}{{ search.results_count }} Ergebnisse{%- endif %} für „{{ search.terms | escape }}“
+        </p>
+        <h2 class="visually-hidden">Ergebnisse</h2>
+        {%- assign has_products = false -%}
+        {%- for item in search.results -%}{%- if item.object_type == 'product' -%}{%- assign has_products = true -%}{%- endif -%}{%- endfor -%}
+        {%- if has_products -%}
+          <div class="shop__grid page-grid">
+            {%- for item in search.results -%}
+              {%- if item.object_type == 'product' -%}
+                {%- render 'product-card', product: item, section_id: section.id -%}
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+        <ul class="page-results" role="list">
+          {%- for item in search.results -%}
+            {%- unless item.object_type == 'product' -%}
+              <li><a class="page-results__link" href="{{ item.url }}">{{ item.title }}</a></li>
+            {%- endunless -%}
+          {%- endfor -%}
+        </ul>
+        {%- render 'page-pagination', paginate: paginate -%}
+      {%- endif -%}
+    {%- endpaginate -%}
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Suche",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Überschrift", "default": "Suche" }
+  ]
+}
+{% endschema %}

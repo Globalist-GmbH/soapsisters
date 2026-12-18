@@ -1,0 +1,45 @@
+{%- comment -%}
+  The one FAQ component of the shop (home and PDP): accordion, headline in the CI headline role in plum,
+  questions in body bold. Rows without question or answer are skipped, the FAQPage JSON-LD lists exactly the visible rows.
+{%- endcomment -%}
+<section class="home-faq" id="{{ section.settings.anchor | default: section.id }}" aria-labelledby="home-faq-title-{{ section.id }}">
+  <div class="home-head home-faq__head">
+    <h2 class="home-head__title home-faq__title t-headline" id="home-faq-title-{{ section.id }}">{{ section.settings.title }}</h2>
+  </div>
+  <div class="home-faq__list">
+    {%- for block in section.blocks -%}
+      {%- if block.settings.question != blank and block.settings.answer != blank -%}
+        <details class="home-acc" {{ block.shopify_attributes }}>
+          <summary class="t-body"><h3 class="home-acc__q">{{ block.settings.question }}</h3></summary>
+          <p class="t-body">{{ block.settings.answer }}</p>
+        </details>
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if section.settings.email != blank -%}<p class="home-faq__more t-body">Deine Frage ist nicht dabei? Schreib uns an <a class="text-link" href="mailto:{{ section.settings.email }}">{{ section.settings.email }}</a>.</p>{%- endif -%}
+  </div>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{%- assign first = true -%}{%- for block in section.blocks -%}{%- if block.settings.question != blank and block.settings.answer != blank -%}{% unless first %},{% endunless %}{"@type":"Question","name":{{ block.settings.question | json }},"acceptedAnswer":{"@type":"Answer","text":{{ block.settings.answer | json }}}}{%- assign first = false -%}{%- endif -%}{%- endfor -%}]}</script>
+</section>
+
+{% schema %}
+{
+  "name": "Fragen (Akkordeon)",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Überschrift", "default": "Bevor du bestellst" },
+    { "type": "text", "id": "email", "label": "E-Mail für weitere Fragen", "default": "hello@soapsister.de" },
+    { "type": "text", "id": "anchor", "label": "Anker", "default": "fragen" }
+  ],
+  "blocks": [
+    { "type": "qa", "name": "Frage", "limit": 12, "settings": [
+      { "type": "text", "id": "question", "label": "Frage" },
+      { "type": "textarea", "id": "answer", "label": "Antwort (nur Belegbares)" }
+    ] }
+  ],
+  "presets": [{
+    "name": "Startseite: Fragen",
+    "blocks": [
+      { "type": "qa", "settings": { "question": "Welche Größen gibt es?", "answer": "Jede Sorte gibt es im Tiegel mit 250 g und mit 75 g." } },
+      { "type": "qa", "settings": { "question": "Kann man die Mousse essen?", "answer": "Nein. Sie riecht süß, ist aber ein Kosmetikprodukt zum Duschen und nicht zum Verzehr geeignet. Bitte außerhalb der Reichweite von Kindern aufbewahren." } }
+    ]
+  }]
+}
+{% endschema %}

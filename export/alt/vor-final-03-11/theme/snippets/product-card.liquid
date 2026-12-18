@@ -1,0 +1,34 @@
+{%- liquid
+  assign colour = product.metafields.soapsister.colour.value | default: 'grey' | handleize
+  assign scent = product.metafields.soapsister.scent.value
+  assign current = product.selected_or_first_available_variant
+  assign name = product.title | remove: 'Duschmousse ' | remove: 'Netzschwamm ' | remove: 'Badeente '
+-%}
+<article class="card card--{{ colour }}">
+  {%- if product.featured_image -%}
+    <a class="card__media" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+      <img src="{{ product.featured_image | image_url: width: 900 }}" srcset="{{ product.featured_image | image_url: width: 450 }} 450w, {{ product.featured_image | image_url: width: 900 }} 900w" sizes="(min-width: 900px) 30vw, 90vw" alt="" width="{{ product.featured_image.width }}" height="{{ product.featured_image.height }}" loading="lazy">
+    </a>
+  {%- endif -%}
+  <div class="card__body">
+    <h3 class="card__title"><a href="{{ product.url }}">{{ name }}</a></h3>
+    <p class="card__kind">{{ product.title | remove: name | strip | default: product.type }}{% if scent != blank %}, duftet nach {{ scent }}{% endif %}</p>
+    {%- assign fid = 'Card-' | append: section_id | append: '-' | append: product.id -%}
+    {%- form 'product', product, id: fid, class: 'card__form' -%}
+      {%- if product.has_only_default_variant -%}
+        <input type="hidden" name="id" value="{{ current.id }}">
+        {%- if product.price > 0 -%}<p class="card__price">{{ product.price | money }} {% render 'unit-price', variant: current %}</p>{%- endif -%}
+      {%- else -%}
+        <fieldset class="card__sizes">
+          <legend class="visually-hidden">Größe für {{ name }}</legend>
+          {%- for variant in product.variants -%}
+            <input class="visually-hidden card__size-input" type="radio" name="id" id="v-{{ section_id }}-{{ variant.id }}" value="{{ variant.id }}"{% if variant.id == current.id %} checked{% endif %}{% unless variant.available %} disabled{% endunless %}>
+            <label class="card__size" for="v-{{ section_id }}-{{ variant.id }}"><span class="card__size-name">{{ variant.title }}</span>{% if variant.price > 0 %} <span class="card__size-price">{{ variant.price | money }}</span> {% render 'unit-price', variant: variant %}{% endif %}{% unless variant.available %} <span class="card__soldout">ausverkauft</span>{% endunless %}</label>
+          {%- endfor -%}
+        </fieldset>
+      {%- endif -%}
+      {%- render 'tax-note' -%}
+      <button class="button card__add" type="submit"{% unless product.available %} disabled{% endunless %}>{% if product.available %}In den Warenkorb<span class="visually-hidden">: {{ product.title }}</span>{% else %}Ausverkauft{% endif %}</button>
+    {%- endform -%}
+  </div>
+</article>

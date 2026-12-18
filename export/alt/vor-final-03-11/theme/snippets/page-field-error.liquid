@@ -1,0 +1,7 @@
+{%- comment -%}
+  Fehlertext direkt am Feld, mit Textmarke "Fehler:" (nicht nur Farbe).
+  Aufruf: render 'page-field-error', errors: form.errors, field: 'email', id: 'RegisterEmailError'
+{%- endcomment -%}
+{%- if errors contains field -%}
+  <p class="page-form__field-error" id="{{ id }}">Fehler: {{ errors.translated_fields[field] | default: field }} {{ errors.messages[field] }}</p>
+{%- endif -%}

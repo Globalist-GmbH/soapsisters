@@ -1,0 +1,171 @@
+{%- comment -%}
+  PDP-Galerie. Zuerst die Theme-Fotos je Produkt (docs/superpowers/sprint/photos-manifest.md):
+  Mousse = Packshot, Textur, Hand. Zubehör = Podest, Badewannenrand. Das Set-Foto steht seit Runde 5 einmal in der Sektion pdp-set.
+  Danach die Bilder aus den Shopify-Produktmedien. Videos und externe Videos zeigt die Galerie nie (Kundenentscheidung 03.11.2026:
+  kein Video im Shop), auch wenn im Admin welche hochgeladen sind; sie zählen auch nicht mit. Ohne Theme-Fotos und ohne Medien
+  zeigt die Galerie das Produktbild und, wenn vorhanden, die Set-Bühne aus den Freistellern.
+  Erwartet: product, sid (section.id), colour, colour_name, set_mousse, set_sponge, set_duck, theme_photos (true/false)
+{%- endcomment -%}
+{%- liquid
+  assign photos = ''
+  if theme_photos
+    case product.handle
+      when 'lollipop'
+        assign photos = 'photo-packshot-lollipop-800.webp|photo-packshot-lollipop-1600.webp|1600|2000|Duschmousse Lollipop im 250-g-Tiegel auf einem rosa Schaumpodest##photo-texture-lollipop-1600.webp|photo-texture-lollipop-1600.webp|1600|2000|Nahaufnahme der aufgeschlagenen Mousse in Pfirsichrosa mit feinen Luftblasen##photo-hand-lollipop-1600.webp|photo-hand-lollipop-1600.webp|1600|2000|Offene Hand mit einer kleinen Schaumwolke vor rosa Fliesen, daneben der rosa Netzschwamm'
+      when 'marshmallow'
+        assign photos = 'photo-packshot-marshmallow-800.webp|photo-packshot-marshmallow-1600.webp|1600|2000|Duschmousse Marshmallow im 250-g-Tiegel auf einem hellblauen Schaumpodest##photo-texture-marshmallow-1600.webp|photo-texture-marshmallow-1600.webp|1600|2000|Nahaufnahme der aufgeschlagenen Mousse in Eisblau mit feinen Luftblasen##photo-hand-marshmallow-1600.webp|photo-hand-marshmallow-1600.webp|1600|2000|Hand mit hellblauem Schaum vor blauen Fliesen, daneben der blaue Netzschwamm'
+      when 'coconut'
+        assign photos = 'photo-packshot-coconut-800.webp|photo-packshot-coconut-1600.webp|1600|2000|Duschmousse Coconut im 250-g-Tiegel auf einem cremeweißen Schaumpodest##photo-texture-coconut-1600.webp|photo-texture-coconut-1600.webp|1600|2000|Nahaufnahme der aufgeschlagenen Mousse in hellem Grauweiß mit feinen Luftblasen##photo-hand-coconut-1600.webp|photo-hand-coconut-1600.webp|1600|2000|Offene Hand mit weißem Schaum vor hellen Fliesen, daneben der weiße Netzschwamm'
+      when 'schwamm-rosa', 'schwamm-weiss', 'schwamm-blau', 'ente-rosa', 'ente-weiss', 'ente-blau'
+        assign thumb_alt = product.title | replace: ' Rosa', ' rosa' | replace: ' Weiß', ' weiß' | replace: ' Blau', ' blau' | append: ' auf einem flachen Podest'
+        assign photos = 'photo-thumb-' | append: product.handle | append: '-800.webp|photo-thumb-' | append: product.handle | append: '-800.webp|800|800|' | append: thumb_alt
+        assign photos = photos | append: '##photo-tub-1800.webp|photo-tub-1800.webp|1800|1200|Drei Badeenten und drei Netzschwämme in Rosa, Weiß und Blau auf dem Rand einer Schaumbadewanne'
+    endcase
+  endif
+  assign photo_list = photos | split: '##'
+  assign photo_count = 0
+  if photos != blank
+    assign photo_count = photo_list.size
+  endif
+
+  assign media_count = 0
+  for media in product.media
+    unless media.media_type == 'video' or media.media_type == 'external_video'
+      assign media_count = media_count | plus: 1
+    endunless
+  endfor
+  assign use_media = false
+  if media_count > 0
+    assign use_media = true
+  endif
+  assign use_images = false
+  if media_count == 0 and product.images.size > 0
+    assign media_count = product.images.size
+    assign use_images = true
+  endif
+  assign use_featured = false
+  if media_count == 0 and photo_count == 0 and product.featured_image
+    assign media_count = 1
+    assign use_featured = true
+  endif
+  assign has_set = false
+  if photo_count == 0 and set_mousse and set_sponge and set_duck
+    if set_mousse.featured_image and set_sponge.featured_image and set_duck.featured_image
+      assign has_set = true
+    endif
+  endif
+  assign total = photo_count | plus: media_count
+  if has_set
+    assign total = total | plus: 1
+  endif
+  assign set_index = total | minus: 1
+  assign set_label = 'Feelgood-Set in ' | append: colour_name | append: ': ' | append: set_mousse.title | append: ', ' | append: set_sponge.title | append: ' und ' | append: set_duck.title
+  assign shape = 'tall'
+  if product.handle contains 'schwamm' or product.handle contains 'ente'
+    assign shape = 'square'
+  endif
+-%}
+<div class="pdp-gallery pdp-gallery--{{ shape }}{% if total > 1 %} pdp-gallery--multi{% endif %}" data-pdp-gallery>
+  {%- if total == 0 -%}
+    <div class="pdp-stage pdp-stage--{{ colour }} pdp-stage--empty" aria-hidden="true"></div>
+  {%- else -%}
+    <div class="pdp-gallery__track" id="ProductGallery-{{ sid }}" role="region" aria-label="Produktbilder" tabindex="0" data-gallery-track>
+      {%- if photo_count > 0 -%}{%- for entry in photo_list -%}
+        {%- assign ph = entry | split: '|' -%}
+        <figure class="pdp-gallery__slide pdp-stage pdp-stage--{{ colour }} pdp-stage--photo" data-slide="{{ forloop.index0 }}" aria-label="Bild {{ forloop.index }} von {{ total }}">
+          <img class="pdp-stage__photo{% if ph[0] contains 'photo-tub' %} pdp-stage__photo--tub{% endif %}" src="{{ ph[1] | asset_url }}"
+            {%- if ph[0] != ph[1] %} srcset="{{ ph[0] | asset_url }} 800w, {{ ph[1] | asset_url }} 1600w" sizes="(min-width: 900px) 48vw, 100vw"{% endif %}
+            width="{{ ph[2] }}" height="{{ ph[3] }}" alt="{{ ph[4] | escape }}"
+            {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+        </figure>
+      {%- endfor -%}{%- endif -%}
+      {%- if use_media -%}
+        {%- assign n = photo_count -%}
+        {%- for media in product.media -%}
+          {%- if media.media_type == 'video' or media.media_type == 'external_video' -%}{%- continue -%}{%- endif -%}
+          <figure class="pdp-gallery__slide pdp-stage pdp-stage--{{ colour }}" data-media-id="{{ media.id }}" data-slide="{{ n }}" aria-label="Bild {{ n | plus: 1 }} von {{ total }}">
+            {%- assign img = media.preview_image -%}
+            <img class="pdp-stage__img" src="{{ img | image_url: width: 1200 }}"
+              srcset="{{ img | image_url: width: 600 }} 600w, {{ img | image_url: width: 900 }} 900w, {{ img | image_url: width: 1200 }} 1200w, {{ img | image_url: width: 1800 }} 1800w"
+              sizes="(min-width: 900px) 48vw, 100vw" width="{{ img.width }}" height="{{ img.height }}"
+              alt="{{ media.alt | default: product.title | escape }}"
+              {% if n == 0 %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+          </figure>
+          {%- assign n = n | plus: 1 -%}
+        {%- endfor -%}
+      {%- elsif use_images -%}
+        {%- for img in product.images -%}
+          {%- assign n = forloop.index0 | plus: photo_count -%}
+          <figure class="pdp-gallery__slide pdp-stage pdp-stage--{{ colour }}" data-media-id="{{ img.id }}" data-slide="{{ n }}" aria-label="Bild {{ n | plus: 1 }} von {{ total }}">
+            <img class="pdp-stage__img" src="{{ img | image_url: width: 1200 }}"
+              srcset="{{ img | image_url: width: 600 }} 600w, {{ img | image_url: width: 900 }} 900w, {{ img | image_url: width: 1200 }} 1200w, {{ img | image_url: width: 1800 }} 1800w"
+              sizes="(min-width: 900px) 48vw, 100vw" width="{{ img.width }}" height="{{ img.height }}"
+              alt="{{ img.alt | default: product.title | escape }}"
+              {% if n == 0 %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+          </figure>
+        {%- endfor -%}
+      {%- elsif use_featured -%}
+        {%- assign img = product.featured_image -%}
+        <figure class="pdp-gallery__slide pdp-stage pdp-stage--{{ colour }}" data-media-id="{{ img.id }}" data-slide="0" aria-label="Bild 1 von {{ total }}">
+          <img class="pdp-stage__img" src="{{ img | image_url: width: 1200 }}"
+            srcset="{{ img | image_url: width: 600 }} 600w, {{ img | image_url: width: 900 }} 900w, {{ img | image_url: width: 1200 }} 1200w, {{ img | image_url: width: 1800 }} 1800w"
+            sizes="(min-width: 900px) 48vw, 100vw" width="{{ img.width }}" height="{{ img.height }}"
+            alt="{{ img.alt | default: product.title | escape }}" fetchpriority="high">
+        </figure>
+      {%- endif -%}
+      {%- if has_set -%}
+        <figure class="pdp-gallery__slide pdp-stage pdp-stage--{{ colour }} pdp-stage--set" data-slide="{{ set_index }}" aria-label="Bild {{ total }} von {{ total }}">
+          <div class="pdp-set-stage" role="img" aria-label="{{ set_label | escape }}">
+            <img class="pdp-set-stage__jar" src="{{ set_mousse.featured_image | image_url: width: 900 }}" alt="" width="{{ set_mousse.featured_image.width }}" height="{{ set_mousse.featured_image.height }}" loading="lazy">
+            <img class="pdp-set-stage__sponge" src="{{ set_sponge.featured_image | image_url: width: 600 }}" alt="" width="{{ set_sponge.featured_image.width }}" height="{{ set_sponge.featured_image.height }}" loading="lazy">
+            <img class="pdp-set-stage__duck" src="{{ set_duck.featured_image | image_url: width: 600 }}" alt="" width="{{ set_duck.featured_image.width }}" height="{{ set_duck.featured_image.height }}" loading="lazy">
+          </div>
+          <figcaption class="pdp-stage__caption t-micro">Feelgood-Set in {{ colour_name }}</figcaption>
+        </figure>
+      {%- endif -%}
+    </div>
+
+    {%- if total > 1 -%}
+      <p class="pdp-gallery__count t-micro" aria-hidden="true"><span data-gallery-index>1</span> / {{ total }}</p>
+      <div class="pdp-gallery__nav">
+        <button class="pdp-gallery__arrow" type="button" data-gallery-prev aria-controls="ProductGallery-{{ sid }}" aria-label="Vorheriges Bild">&larr;</button>
+        <ul class="pdp-gallery__thumbs" role="list">
+          {%- if photo_count > 0 -%}{%- for entry in photo_list -%}
+            {%- assign ph = entry | split: '|' -%}
+            <li><button class="pdp-gallery__thumb pdp-gallery__thumb--photo" type="button" data-gallery-to="{{ forloop.index0 }}" aria-label="Bild {{ forloop.index }} zeigen"{% if forloop.first %} aria-current="true"{% endif %}>
+              <img src="{{ ph[0] | asset_url }}" alt="" width="80" height="80" loading="lazy">
+            </button></li>
+          {%- endfor -%}{%- endif -%}
+          {%- if use_media -%}
+            {%- assign n = photo_count -%}
+            {%- for media in product.media -%}
+              {%- if media.media_type == 'video' or media.media_type == 'external_video' -%}{%- continue -%}{%- endif -%}
+              <li><button class="pdp-gallery__thumb pdp-stage--{{ colour }}" type="button" data-gallery-to="{{ n }}" aria-label="Bild {{ n | plus: 1 }} zeigen"{% if n == 0 %} aria-current="true"{% endif %}>
+                <img src="{{ media.preview_image | image_url: width: 160 }}" alt="" width="80" height="80" loading="lazy">
+              </button></li>
+              {%- assign n = n | plus: 1 -%}
+            {%- endfor -%}
+          {%- elsif use_images -%}
+            {%- for img in product.images -%}
+              {%- assign n = forloop.index0 | plus: photo_count -%}
+              <li><button class="pdp-gallery__thumb pdp-stage--{{ colour }}" type="button" data-gallery-to="{{ n }}" aria-label="Bild {{ n | plus: 1 }} zeigen"{% if n == 0 %} aria-current="true"{% endif %}>
+                <img src="{{ img | image_url: width: 160 }}" alt="" width="80" height="80" loading="lazy">
+              </button></li>
+            {%- endfor -%}
+          {%- elsif use_featured -%}
+            <li><button class="pdp-gallery__thumb pdp-stage--{{ colour }}" type="button" data-gallery-to="0" aria-label="Bild 1 zeigen" aria-current="true">
+              <img src="{{ product.featured_image | image_url: width: 160 }}" alt="" width="80" height="80" loading="lazy">
+            </button></li>
+          {%- endif -%}
+          {%- if has_set -%}
+            <li><button class="pdp-gallery__thumb pdp-gallery__thumb--set pdp-stage--{{ colour }}" type="button" data-gallery-to="{{ set_index }}" aria-label="Bild {{ total }} zeigen: Feelgood-Set">
+              <img src="{{ set_sponge.featured_image | image_url: width: 120 }}" alt="" width="40" height="48" loading="lazy">
+              <img src="{{ set_duck.featured_image | image_url: width: 120 }}" alt="" width="40" height="48" loading="lazy">
+            </button></li>
+          {%- endif -%}
+        </ul>
+        <button class="pdp-gallery__arrow" type="button" data-gallery-next aria-controls="ProductGallery-{{ sid }}" aria-label="Nächstes Bild">&rarr;</button>
+      </div>
+    {%- endif -%}
+  {%- endif -%}
+</div>

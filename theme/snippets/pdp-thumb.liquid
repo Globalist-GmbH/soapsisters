@@ -1,0 +1,18 @@
+{%- comment -%}
+  Kleines Produktbild: das Podest-Foto aus dem Theme (photo-thumb-<handle>-400/800.webp, 1:1, Hintergrund im Bild),
+  sonst das Produktbild aus Shopify. Erwartet: item, theme_photos, cls, size (Pixel der Anzeige)
+{%- endcomment -%}
+{%- liquid
+  assign known = false
+  if theme_photos
+    case item.handle
+      when 'duschmousse-lollipop', 'duschmousse-coconut', 'duschmousse-marshmallow', 'netzschwamm-rosa', 'netzschwamm-weiss', 'netzschwamm-blau', 'badeente-rosa', 'badeente-weiss', 'badeente-blau'
+        assign known = true
+    endcase
+  endif
+-%}
+{%- if known -%}
+  <img class="{{ cls }}" src="{{ 'photo-thumb-' | append: item.handle | remove: 'duschmousse-' | replace: 'netzschwamm-', 'schwamm-' | replace: 'badeente-', 'ente-' | append: '-400.webp' | asset_url }}" srcset="{{ 'photo-thumb-' | append: item.handle | remove: 'duschmousse-' | replace: 'netzschwamm-', 'schwamm-' | replace: 'badeente-', 'ente-' | append: '-400.webp' | asset_url }} 400w, {{ 'photo-thumb-' | append: item.handle | remove: 'duschmousse-' | replace: 'netzschwamm-', 'schwamm-' | replace: 'badeente-', 'ente-' | append: '-800.webp' | asset_url }} 800w" sizes="{{ size }}px" alt="" width="{{ size }}" height="{{ size }}" loading="lazy">
+{%- elsif item.featured_image -%}
+  <img class="{{ cls }} {{ cls }}--cut" src="{{ item.featured_image | image_url: width: 400 }}" alt="" width="{{ size }}" height="{{ size }}" loading="lazy">
+{%- endif -%}

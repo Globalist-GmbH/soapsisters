@@ -1,0 +1,278 @@
+{
+  "_hinweis": "Vorschaudaten. Titel, Größen, Artikelnummern (sku), EAN (barcode), Düfte, Farben und INCI stammen aus Produkte_Artikeldaten.xlsx (Stand 09.08.2026), siehe docs/superpowers/sprint/facts.md. Die Preise sind weiterhin Platzhalter: Das Datenblatt enthält keine Verkaufspreise. 15,90 € für 250 g liegt im von Stefan Löwen am 05.08.2026 genannten Rahmen (15 bis 16 €), ist aber nicht freigegeben. 75 g, Schwamm und Ente haben noch gar keinen Verkaufspreis. Die Produkte edge-* sind Testfälle.",
+  "collections": {
+    "duschmousse": {
+      "title": "Duschmousse",
+      "url": "/collections/duschmousse",
+      "products": [
+        "duschmousse-lollipop",
+        "duschmousse-coconut",
+        "duschmousse-marshmallow"
+      ]
+    },
+    "zubehoer": {
+      "title": "Zubehör",
+      "url": "/collections/zubehoer",
+      "products": [
+        "netzschwamm-rosa",
+        "netzschwamm-weiss",
+        "netzschwamm-blau",
+        "badeente-rosa",
+        "badeente-weiss",
+        "badeente-blau"
+      ]
+    },
+    "test-edge": {
+      "title": "Test",
+      "url": "/collections/test-edge",
+      "products": [
+        "edge-soldout",
+        "edge-noimage"
+      ]
+    }
+  },
+  "products": {
+    "duschmousse-lollipop": {
+      "title": "Duschmousse Lollipop",
+      "price": 1590,
+      "image": "jar-cut-lollipop.webp",
+      "scent": "Orange und Granatapfel",
+      "colour": "pink",
+      "variants": [
+        {
+          "id": 101,
+          "title": "250 g",
+          "price": 1590,
+          "sku": "8164461SOA",
+          "barcode": "4015953773518"
+        },
+        {
+          "id": 102,
+          "title": "75 g",
+          "price": 690,
+          "sku": "8164464SOA",
+          "barcode": "4015953773549"
+        }
+      ],
+      "width": 1200,
+      "height": 963,
+      "mousse_farbe": "rosa",
+      "inci": "Aqua, Glycerin, Sorbitol, Sodium Cocoyl Isethionate, Disodium Lauryl -Sulfosuccinate, Maris Sal, Parfum, Aloe Barbadensis Leaf Juice, Phenoxyethanol, Prunus Amygdalus Dulcis Oil, Ethylhexylglycerin, Tetrasodium EDTA, Potassium Sorbate, Sodium Benzoate, CI 16255",
+      "natuerlich": "96 % natürliche Inhaltsstoffe",
+      "quelle": "Produkte_Artikeldaten.xlsx (Drive 01_Produkte_Artikeldaten), Stand 09.08.2026"
+    },
+    "duschmousse-coconut": {
+      "title": "Duschmousse Coconut",
+      "price": 1590,
+      "image": "jar-cut-coconut.webp",
+      "scent": "Kokos",
+      "colour": "grey",
+      "variants": [
+        {
+          "id": 201,
+          "title": "250 g",
+          "price": 1590,
+          "sku": "8164462SOA",
+          "barcode": "4015953773525"
+        },
+        {
+          "id": 202,
+          "title": "75 g",
+          "price": 690,
+          "sku": "8164465SOA",
+          "barcode": "4015953773556"
+        }
+      ],
+      "width": 1200,
+      "height": 927,
+      "mousse_farbe": "weiß",
+      "inci": "Aqua, Glycerin, Sorbitol, Sodium Cocoyl Isethionate, Disodium Lauryl -Sulfosuccinate, Maris Sal, Parfum, Aloe Barbadensis Leaf Juice, Phenoxyethanol, Prunus Amygdalus Dulcis Oil, Ethylhexylglycerin, Tetrasodium EDTA, Potassium Sorbate, Sodium Benzoate, Vanillin, Linalool, Coumarin, Tetramethyl Acetyloctahydronaphthalenes, Alpha Isomethyl Ionone, Citrus Aurantium Peel Oil",
+      "natuerlich": "96 % natürliche Inhaltsstoffe",
+      "quelle": "Produkte_Artikeldaten.xlsx (Drive 01_Produkte_Artikeldaten), Stand 09.08.2026"
+    },
+    "duschmousse-marshmallow": {
+      "title": "Duschmousse Marshmallow",
+      "price": 1590,
+      "image": "jar-cut-marshmallow.webp",
+      "scent": "Buttermilch",
+      "colour": "blue",
+      "variants": [
+        {
+          "id": 301,
+          "title": "250 g",
+          "price": 1590,
+          "sku": "8164463SOA",
+          "barcode": "4015953773532"
+        },
+        {
+          "id": 302,
+          "title": "75 g",
+          "price": 690,
+          "sku": "8164466SOA",
+          "barcode": "4015953773563"
+        }
+      ],
+      "width": 1200,
+      "height": 934,
+      "mousse_farbe": "blau",
+      "inci": "Aqua, Glycerin, Sorbitol, Sodium Cocoyl Isethionate, Disodium Lauryl -Sulfosuccinate, Maris Sal, Parfum, Aloe Barbadensis Leaf Juice, Phenoxyethanol, Prunus Amygdalus Dulcis Oil, Ethylhexylglycerin, Tetrasodium EDTA, Potassium Sorbate, Sodium Benzoate, Limonene, Citral, Citrus Limon Peel Oil, Citrus Aurantium Peel Oil, Pinene, Coumarin, CI 42090",
+      "natuerlich": "96 % natürliche Inhaltsstoffe",
+      "quelle": "Produkte_Artikeldaten.xlsx (Drive 01_Produkte_Artikeldaten), Stand 09.08.2026"
+    },
+    "netzschwamm-rosa": {
+      "title": "Netzschwamm Rosa",
+      "price": 490,
+      "image": "sponge-pink-cut.webp",
+      "colour": "pink",
+      "variants": [
+        {
+          "id": 401,
+          "title": "Default Title",
+          "price": 490,
+          "sku": "3264468SOA",
+          "barcode": "4015953773570"
+        }
+      ],
+      "width": 632,
+      "height": 762,
+      "pantone": "Pantone 237 C + 242 C",
+      "masse": "60 g",
+      "quelle": "Produkte_Artikeldaten.xlsx (Drive 01_Produkte_Artikeldaten), Stand 09.08.2026"
+    },
+    "netzschwamm-weiss": {
+      "title": "Netzschwamm Weiß",
+      "price": 490,
+      "image": "sponge-white-cut.webp",
+      "colour": "grey",
+      "variants": [
+        {
+          "id": 402,
+          "title": "Default Title",
+          "price": 490,
+          "sku": "3264469SOA",
+          "barcode": "4015953773587"
+        }
+      ],
+      "width": 632,
+      "height": 760,
+      "pantone": "Pantone Cool Gray 1 C + Cool Gray 5 C",
+      "masse": "60 g",
+      "quelle": "Produkte_Artikeldaten.xlsx (Drive 01_Produkte_Artikeldaten), Stand 09.08.2026"
+    },
+    "netzschwamm-blau": {
+      "title": "Netzschwamm Blau",
+      "price": 490,
+      "image": "sponge-blue-cut.webp",
+      "colour": "blue",
+      "variants": [
+        {
+          "id": 403,
+          "title": "Default Title",
+          "price": 490,
+          "sku": "3264470SOA",
+          "barcode": "4015953773594"
+        }
+      ],
+      "width": 632,
+      "height": 760,
+      "pantone": "Pantone 2985 C + 3025 C",
+      "masse": "60 g",
+      "quelle": "Produkte_Artikeldaten.xlsx (Drive 01_Produkte_Artikeldaten), Stand 09.08.2026"
+    },
+    "badeente-rosa": {
+      "title": "Badeente Rosa",
+      "price": 590,
+      "image": "duck-pink-cut.webp",
+      "colour": "pink",
+      "variants": [
+        {
+          "id": 501,
+          "title": "Default Title",
+          "price": 590,
+          "sku": "3264458SOA",
+          "barcode": "4015953773488"
+        }
+      ],
+      "width": 680,
+      "height": 800,
+      "pantone": "Pantone 237 C + 242 C",
+      "masse": "6 x 6 x 4,5 cm",
+      "quelle": "Produkte_Artikeldaten.xlsx (Drive 01_Produkte_Artikeldaten), Stand 09.08.2026"
+    },
+    "badeente-weiss": {
+      "title": "Badeente Weiß",
+      "price": 590,
+      "image": "duck-white-cut.webp",
+      "colour": "grey",
+      "variants": [
+        {
+          "id": 502,
+          "title": "Default Title",
+          "price": 590,
+          "sku": "3264459SOA",
+          "barcode": "4015953773495"
+        }
+      ],
+      "width": 689,
+      "height": 800,
+      "pantone": "Pantone Cool Gray 1 C + Cool Gray 5 C",
+      "masse": "6 x 6 x 4,5 cm",
+      "quelle": "Produkte_Artikeldaten.xlsx (Drive 01_Produkte_Artikeldaten), Stand 09.08.2026"
+    },
+    "badeente-blau": {
+      "title": "Badeente Blau",
+      "price": 590,
+      "image": "duck-blue-cut.webp",
+      "colour": "blue",
+      "variants": [
+        {
+          "id": 503,
+          "title": "Default Title",
+          "price": 590,
+          "sku": "3264460SOA",
+          "barcode": "4015953773501"
+        }
+      ],
+      "width": 657,
+      "height": 800,
+      "pantone": "Pantone 2985 C + 3025 C",
+      "masse": "6 x 6 x 4,5 cm",
+      "quelle": "Produkte_Artikeldaten.xlsx (Drive 01_Produkte_Artikeldaten), Stand 09.08.2026"
+    },
+    "edge-soldout": {
+      "title": "Duschmousse Testsorte",
+      "price": 1590,
+      "image": "jar-cut-lollipop.webp",
+      "width": 1200,
+      "height": 963,
+      "scent": "Test",
+      "colour": "Pink",
+      "variants": [
+        {
+          "id": 901,
+          "title": "250 g",
+          "price": 1590,
+          "available": false
+        },
+        {
+          "id": 902,
+          "title": "75 g",
+          "price": 690
+        }
+      ]
+    },
+    "edge-noimage": {
+      "title": "Duschmousse Ohne Bild",
+      "price": 1590,
+      "scent": "Test",
+      "colour": "blue",
+      "variants": [
+        {
+          "id": 911,
+          "title": "Default Title",
+          "price": 1590
+        }
+      ]
+    }
+  }
+}

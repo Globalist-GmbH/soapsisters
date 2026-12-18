@@ -1,0 +1,196 @@
+/* home: owned by the home agent. Everything below the stage hero on the homepage (sections home-*).
+   CI only: surfaces and type come from the base.css tokens. No tints, no gradients, no own font stacks.
+   Flavour rule (CI p. 9/10): light flavour colour as surface, dark flavour colour for headlines.
+   Small text on pink is ink, because plum on pink only passes for large type. */
+
+/* flavour tones */
+/* Coconut surfaces are Cool Gray 5C (#CAC8C4) like the cart cards, because Cool Gray 1C is the page ground (review-ci-r2 13). */
+.home-tone--pink { --t-bg: var(--pink); --t-ink: var(--plum); --t-text: var(--ink); --t-solid: var(--plum); --t-dot: var(--pink); --btn-bg: var(--t-solid); --btn-line: var(--t-solid); }
+.home-tone--blue { --t-bg: var(--sky); --t-ink: var(--navy); --t-text: var(--navy); --t-solid: var(--navy); --t-dot: var(--sky); --btn-bg: var(--t-solid); --btn-line: var(--t-solid); }
+.home-tone--grey { --t-bg: var(--coconut-dark); --t-ink: var(--ink); --t-text: var(--ink); --t-solid: var(--ink); --t-dot: var(--coconut-dark); --btn-bg: var(--t-solid); --btn-line: var(--t-solid); }
+
+.home-swatch { display: inline-block; flex: none; width: .8em; height: .8em; margin-right: .45em; border-radius: 50%; background: var(--t-dot, var(--pink)); box-shadow: inset 0 0 0 1.5px var(--t-ink, var(--ink)); vertical-align: -.05em; }
+
+/* section rhythm (round 5, red thread): one frame for every section below the hero. Same padding and gutter,
+   coconut ground everywhere, one head (headline + at most one subline), one gap under the head, one quiet last line
+   that leads into the next section. Colour only where the product colour means something (cards, set tabs). */
+/* Each section pads its top only, so the gap between two sections is one --section-pad, the same everywhere. */
+.home-section { --home-head-gap: clamp(28px, 3.6vw, 52px); padding: var(--section-pad) var(--gutter) 0; background: var(--bg); }
+.home-head { display: grid; gap: 14px; max-width: 820px; margin-bottom: var(--home-head-gap); }
+.home-head__title { margin: 0; color: var(--faq-head, var(--plum)); font-size: var(--step-headline); overflow-wrap: anywhere; hyphens: auto; }
+.home-head__text { margin: 0; max-width: 40ch; color: var(--ink); }
+.home-next { margin: var(--home-head-gap) 0 0; }
+.home-next .text-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); }
+/* second anchor for old links (/#shop): sits at the top of its section */
+.home-anchor { display: block; height: 0; scroll-margin-top: var(--header-h, 0px); }
+
+/* shop: three flavour cards, buy right here */
+.home-shop__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); }
+.home-shop__empty { margin: 0; }
+.home-card { display: grid; grid-template-rows: auto 1fr; background: var(--t-bg); color: var(--t-text); }
+.home-card__media { display: block; aspect-ratio: 1 / 1; overflow: hidden; background: var(--t-bg); }
+.home-card__media img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+.home-card:hover .home-card__media img { transform: scale(1.03); }
+.home-card__body { display: grid; gap: 10px; align-content: start; padding: clamp(18px, 2vw, 28px); }
+.home-card__head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+.home-card__kind { margin: 0; }
+.home-card__title { margin: 0; font-size: var(--step-headline-s); color: var(--t-ink); }
+.home-card__title a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: inherit; }
+.home-card__title a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.home-card__scent { display: flex; align-items: flex-start; margin: 0; }
+/* swatch on the first line when the scent or the INCI name wraps (320) */
+.home-card__scent .home-swatch, .home-acc__name .home-swatch { margin-top: calc((var(--lh-body) * 1em - .8em) / 2); }
+.home-card__form { display: grid; gap: 10px; margin-top: 6px; }
+.home-card__price { margin: 0; }
+.home-card .tax-note, .home-card .tax-note a { color: var(--t-text); }
+.home-card__more { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; color: var(--t-text); }
+
+/* one button look (base.css); inside a flavour it takes the dark flavour colour through --btn-bg (set on the tone) */
+.home-tone--pink .button, .home-tone--blue .button, .home-tone--grey .button { width: 100%; }
+.home-tone--pink :focus-visible, .home-tone--blue :focus-visible, .home-tone--grey :focus-visible { outline-color: var(--t-ink); }
+
+/* size choice: transparent with a dark flavour border, checked is the dark flavour colour */
+.home-seg { margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+/* one row per size: "250 g | 15,90 € (63,60 € / kg)" (round 6). The bar is drawn, screen readers skip it. */
+.home-seg__option { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .45em; row-gap: 2px; min-height: 48px; padding: 11px 14px; border: 2px solid var(--t-ink, var(--plum)); background: transparent; color: var(--t-text, var(--ink)); cursor: pointer; line-height: 1.25; transition: background-color .15s ease, color .15s ease; }
+.home-seg__option:hover { background: var(--white); }
+.home-seg__size, .home-seg__price { font-weight: var(--weight-bold); }
+.home-seg__size::after { content: '|' / ''; margin-left: .45em; font-weight: var(--weight-text); }
+.home-seg__option .unit-price, .home-seg__soldout { font-size: var(--step-small); color: inherit; }
+.home-seg__input:checked + .home-seg__option { background: var(--t-solid, var(--plum)); border-color: var(--t-solid, var(--plum)); color: var(--white); }
+.home-seg__input:focus-visible + .home-seg__option { outline: 3px solid var(--t-ink, var(--plum)); outline-offset: 3px; }
+.home-seg__input:disabled + .home-seg__option { opacity: .5; cursor: not-allowed; }
+
+/* feelgood set: the colour world photo per tab, a slim white buy box next to it (the photo carries the colour) */
+.home-set__tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.home-set__tabs[hidden] { display: none; }
+.home-set__tab { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border: 2px solid var(--t-ink); background: var(--white); color: var(--t-ink); font-family: var(--font-text); font-weight: var(--weight-bold); font-size: var(--step-button); line-height: var(--lh-micro); letter-spacing: var(--track-micro); text-transform: uppercase; cursor: pointer; }
+.home-set__tab:hover { background: var(--t-bg); color: var(--t-text); }
+.home-set__tab[aria-selected="true"] { background: var(--t-solid); border-color: var(--t-solid); color: var(--white); }
+.home-set__tab[aria-selected="true"] .home-swatch { box-shadow: inset 0 0 0 1.5px var(--white); }
+.home-set__panel { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 0; align-items: stretch; }
+.home-set__panel + .home-set__panel { margin-top: var(--gutter); }
+.js .home-set[data-tabs-ready] .home-set__panel + .home-set__panel { margin-top: 0; }
+.home-set__panel[hidden] { display: none; }
+.home-set__photo { grid-column: 1 / 7; display: block; width: 100%; height: 100%; aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 62%; }
+.home-set__buy { grid-column: 7 / 13; display: grid; grid-template-columns: minmax(0, 440px); justify-content: center; gap: 12px; align-content: center; padding: clamp(22px, 3.2vw, 56px); background: var(--white); color: var(--ink); }
+.home-set__name { margin: 0; font-size: var(--step-headline-s); color: var(--t-ink); }
+.home-set__parts { list-style: none; margin: 4px 0 0; padding: 0; display: grid; }
+.home-set__parts li { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 44px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.home-set__part-price { white-space: nowrap; }
+.home-set__total { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 0 0; }
+.home-set__unit, .home-set__note { margin: 0; font-size: var(--step-small); }
+.home-set .tax-note, .home-set .tax-note a { color: var(--ink); }
+.home-set__note { font-weight: var(--weight-bold); }
+.home-set__form { display: grid; margin-top: 4px; }
+/* the buy box gap is 12px; pulled to the 10px of the scent cards so both buttons read as one pair */
+.home-set__checkout { margin-top: -2px; }
+
+.home-acc { background: var(--white); }
+.home-acc summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; padding: 12px 20px; cursor: pointer; font-weight: var(--weight-bold); list-style: none; }
+.home-acc summary::-webkit-details-marker { display: none; }
+/* the plus ink sits 4.7px above the cap centre of the question (measured at 30px), translate brings it level */
+.home-acc summary::after { content: '+'; flex: none; font-family: var(--font-display); font-weight: var(--weight-display); font-size: 30px; line-height: .8; color: var(--faq-head, var(--plum)); translate: 0 .16em; }
+.home-acc[open] summary::after { content: '\2212'; }
+.home-acc summary:focus-visible { outline-offset: -3px; }
+.home-acc__name { display: inline-flex; align-items: flex-start; }
+.home-acc p { margin: 0; padding: 0 20px 20px; max-width: 70ch; }
+
+/* reviews slot (only renders with real data) */
+
+/* faq: the one shared FAQ component (homepage and PDP). Accordion on coconut, headline plum, questions body bold */
+.home-faq { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: 24px; align-items: start; padding: var(--section-pad) var(--gutter); background: var(--bg); }
+.home-faq__head { grid-column: 1 / 5; margin-bottom: 0; }
+.home-faq__list { grid-column: 6 / 13; display: grid; gap: 8px; min-width: 0; }
+.home-acc__q { margin: 0; font-family: var(--font-text); font-size: var(--step-body); font-weight: var(--weight-bold); line-height: var(--lh-body); letter-spacing: var(--track-body); text-transform: none; text-wrap: pretty; }
+
+.home-faq__more { margin: 16px 0 0; }
+
+/* film (round 6, no video): a still sequence. The stills sit on top of each other, the active one fades in and drifts
+   slowly (scale and a small shift), the caption track under it marks the same verb. Without JS the first still shows. */
+.home-film { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: center; align-content: start; }
+.home-film__head { grid-column: 8 / 13; grid-row: 1; align-self: end; margin-bottom: 0; }
+.home-film__player { grid-column: 1 / 7; grid-row: 1 / 3; display: grid; gap: 16px; min-width: 0; }
+.home-film > .home-next { grid-column: 8 / 13; grid-row: 2; align-self: start; }
+.home-film__frame { position: relative; }
+.home-film__media { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: var(--pink); }
+.home-film__still { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.4s ease; animation: home-film-drift 9s ease-in-out infinite alternate; }
+.home-film__still[data-active] { opacity: 1; }
+.home-film__player[data-paused] .home-film__still { animation-play-state: paused; }
+@keyframes home-film-drift {
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to { transform: scale(1.08) translate3d(-1.5%, -1%, 0); }
+}
+.home-film__pause { position: absolute; right: 12px; bottom: 12px; width: 44px; padding: 0; }
+.home-film__pause[hidden] { display: none; }
+.home-film__pause-icon { display: block; width: 12px; height: 14px; border-left: 4px solid currentColor; border-right: 4px solid currentColor; }
+.home-film__pause[aria-pressed="true"] .home-film__pause-icon { width: 0; height: 0; border-style: solid; border-width: 8px 0 8px 13px; border-color: transparent transparent transparent currentColor; }
+.home-film__track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; color: var(--ink); }
+.home-film__step { padding-top: 10px; border-top: 3px solid var(--line); overflow-wrap: normal; transition: border-color .6s ease; }
+.home-film__step[data-active] { border-top-color: var(--plum); }
+
+/* gallery: a strict 12 column grid, wide tiles span 6, tall tiles span 3 at 4:5, so every row has one height */
+.home-gallery__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); }
+.home-gallery__item { position: relative; min-width: 0; overflow: hidden; background: var(--coconut-dark); }
+.home-gallery__item img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.home-gallery__item--wide { grid-column: span 6; }
+.home-gallery__item--tall { grid-column: span 3; aspect-ratio: 4 / 5; }
+
+/* brand: the CI billboard next to the short founder text, no people here */
+.home-brand { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: 32px; align-items: center; }
+.home-brand__media { grid-column: 1 / 7; margin: 0; aspect-ratio: 4 / 3; overflow: hidden; background: var(--sky); }
+.home-brand__media img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+.home-brand__text { grid-column: 8 / 13; min-width: 0; }
+.home-brand__text:only-child { grid-column: 1 / 9; }
+.home-brand__text .home-head__title { overflow-wrap: normal; hyphens: manual; }
+.home-brand__lead { margin: 0 0 12px; max-width: 52ch; }
+.home-brand__fact { display: grid; gap: 8px; margin: 0 0 16px; }
+.home-brand__number { color: var(--plum); }
+.home-brand .text-link { color: var(--ink); }
+
+/* tablets */
+@media (max-width: 1000px) {
+  .home-set__photo, .home-set__buy { grid-column: 1 / -1; }
+}
+@media (max-width: 900px) {
+  .home-shop__grid { grid-template-columns: 1fr; gap: 16px; }
+  .home-card { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: none; }
+  .home-card__media { aspect-ratio: auto; height: 100%; min-height: 240px; }
+  .home-faq__head, .home-faq__list { grid-column: 1 / -1; }
+  .home-film__head, .home-film__player, .home-film > .home-next, .home-brand__media, .home-brand__text, .home-brand__text:only-child { grid-column: 1 / -1; grid-row: auto; }
+  .home-film__head { margin-bottom: var(--home-head-gap); }
+}
+
+/* phones */
+@media (max-width: 600px) {
+  .home-card { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "media head" "form form" "more more"; }
+  .home-card__media { grid-area: media; aspect-ratio: 4 / 5; height: auto; min-height: 0; }
+  .home-card__body { display: contents; }
+  .home-card__head { grid-area: head; align-content: center; padding: 12px 14px; }
+  .home-card__form { grid-area: form; padding: 0 14px; margin-top: 12px; }
+  .home-card__more { grid-area: more; margin: 0 14px 8px; }
+  /* 320: a 26px MARSHMALLOW broke mid-word in the 140px head column; cap the size like the PDP chips, never split a word.
+     Floor 24px: plum on pink (4.12:1) only passes as large text. */
+  .home-card__title { font-size: max(24px, min(var(--step-headline-s), 7.4vw)); overflow-wrap: normal; hyphens: manual; }
+  .home-seg__option { padding: 10px 12px; }
+  .home-set__tab { flex: 1 1 0; justify-content: center; padding: 0 8px; }
+  .home-set__buy { padding: 20px 16px; }
+  .home-film__media { aspect-ratio: 4 / 5; }
+  .home-film__pause { right: 6px; bottom: 6px; }
+  .home-film__track { gap: 8px; }
+  .home-gallery__grid { gap: 8px; grid-auto-flow: dense; }
+  .home-gallery__item--wide { grid-column: span 12; aspect-ratio: 3 / 2; }
+  .home-gallery__item--tall { grid-column: span 6; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-card__media img, .home-seg__option, .home-film__step { transition: none; }
+  .home-film__still { animation: none; transition: none; transform: none; }
+  .home-card:hover .home-card__media img { transform: none; }
+}
+
+@media (forced-colors: active) {
+  .home-seg__option, .home-set__tab { border: 2px solid ButtonText; }
+  .home-seg__input:checked + .home-seg__option, .home-set__tab[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .home-film__step[data-active] { border-top-color: Highlight; }
+}

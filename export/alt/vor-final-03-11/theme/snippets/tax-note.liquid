@@ -1,0 +1,2 @@
+{%- comment -%} Steuer- und Versandhinweis. Text in den Theme-Einstellungen, für Kleinunternehmer änderbar. {%- endcomment -%}
+<p class="tax-note">{{ settings.tax_note | default: 'inkl. MwSt., zzgl.' }} <a href="{{ shop.shipping_policy.url | default: '/policies/shipping-policy' }}">{{ settings.tax_note_link | default: 'Versand' }}</a></p>

@@ -1,0 +1,64 @@
+<section class="page account" aria-labelledby="AddressesTitle-{{ section.id }}">
+  <header class="page__head">
+    <h1 class="page__title" id="AddressesTitle-{{ section.id }}">Deine Adressen</h1>
+    <p class="page__lead"><a class="page-link" href="{{ routes.account_url }}">Zurück zum Konto</a></p>
+  </header>
+
+  <details class="account__new"{% if customer.addresses.size == 0 %} open{% endif %}>
+    <summary class="button">Neue Adresse</summary>
+    {%- form 'customer_address', customer.new_address, class: 'page-form account__address-form' -%}
+      {%- render 'page-form-errors', errors: form.errors, id: 'AddressErrors-new' -%}
+      {%- render 'page-address-fields', address: customer.new_address, key: 'new', errors: form.errors, countries: all_country_option_tags -%}
+      <button class="button" type="submit">Adresse speichern</button>
+    {%- endform -%}
+  </details>
+
+  {%- paginate customer.addresses by 10 -%}
+    <ul class="account__addresses" role="list">
+      {%- for address in customer.addresses -%}
+        <li class="account__address-item">
+          {%- liquid
+            assign is_default = false
+            if address.id == customer.default_address.id
+              assign is_default = true
+            endif
+            assign error_id = 'AddressErrors-' | append: address.id
+          -%}
+          <h2 class="page__subtitle">{% if is_default %}Standardadresse{% else %}Adresse {{ forloop.index }}{% endif %}</h2>
+          <address class="page-address">{{ address | format_address }}</address>
+          <details>
+            <summary class="page-link">Bearbeiten</summary>
+            {%- form 'customer_address', address, class: 'page-form account__address-form' -%}
+              {%- render 'page-form-errors', errors: form.errors, id: error_id -%}
+              {%- render 'page-address-fields', address: address, key: address.id, errors: form.errors, is_default: is_default, countries: all_country_option_tags -%}
+              <button class="button" type="submit">Änderungen speichern</button>
+            {%- endform -%}
+          </details>
+          <form class="account__delete" method="post" action="{{ address.url }}">
+            <input type="hidden" name="_method" value="delete">
+            <button class="page-link page-link--button" type="submit" onclick="return window.confirm('Diese Adresse wirklich löschen?');">Löschen<span class="visually-hidden"> {{ address.address1 }}</span></button>
+          </form>
+        </li>
+      {%- endfor -%}
+    </ul>
+    {%- render 'page-pagination', paginate: paginate -%}
+  {%- endpaginate -%}
+</section>
+
+<script src="{{ 'shopify_common.js' | shopify_asset_url }}" defer></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!window.Shopify || !Shopify.CountryProvinceSelector) return;
+    document.querySelectorAll('[data-address-country]').forEach(function (select) {
+      var key = select.getAttribute('data-address-country');
+      new Shopify.CountryProvinceSelector('AddressCountry-' + key, 'AddressProvince-' + key, { hideElement: 'AddressProvinceWrap-' + key });
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Adressen",
+  "settings": []
+}
+{% endschema %}

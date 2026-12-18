@@ -1,0 +1,45 @@
+<header class="site-header">
+  {%- comment -%} Wortmarke als Vektor aus dem CI (S. 3), Schutzzone 1/2 X (S. 4) über den Abstand im Header. {%- endcomment -%}
+  <a class="wordmark" href="{{ routes.root_url }}" aria-label="Soapsister, Startseite">
+    <img class="wordmark__img" src="{{ 'logo-wortmarke.svg' | asset_url }}" alt="" width="469" height="104">
+  </a>
+  <nav class="nav" aria-label="Hauptnavigation">
+    {%- for block in section.blocks -%}
+      <a class="nav__link" href="{{ block.settings.link }}" {{ block.shopify_attributes }}>{{ block.settings.label }}</a>
+    {%- endfor -%}
+  </nav>
+  <details class="menu">
+    <summary class="menu__toggle">Menü</summary>
+    <nav class="menu__panel" aria-label="Menü">
+      {%- for block in section.blocks -%}
+        <a class="menu__link" href="{{ block.settings.link }}">{{ block.settings.label }}</a>
+      {%- endfor -%}
+    </nav>
+  </details>
+  <a class="nav__cart" href="{{ routes.cart_url }}" data-cart-open aria-haspopup="dialog" aria-controls="cart-drawer">{{ 'general.cart' | t }} (<span data-cart-count>{{ cart.item_count }}</span>)</a>
+</header>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "link",
+      "name": "Link",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Text", "default": "Sorten" },
+        { "type": "text", "id": "link", "label": "Link (z. B. #shop oder /pages/...)", "default": "/#shop" }
+      ]
+    }
+  ],
+  "default": {
+    "blocks": [
+      { "type": "link", "settings": { "label": "Sorten", "link": "/#shop" } },
+      { "type": "link", "settings": { "label": "So geht's", "link": "/#so-gehts" } },
+      { "type": "link", "settings": { "label": "Zubehör", "link": "/#zubehoer" } },
+      { "type": "link", "settings": { "label": "Über uns", "link": "/#ueber-uns" } }
+    ]
+  }
+}
+{% endschema %}

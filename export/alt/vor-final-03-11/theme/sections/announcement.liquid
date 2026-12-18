@@ -1,0 +1,29 @@
+{%- if section.blocks.size > 0 -%}
+<div class="announcement">
+  {%- for block in section.blocks -%}
+    {%- if block.settings.link != blank -%}
+      <a class="announcement__item" href="{{ block.settings.link }}" {{ block.shopify_attributes }}>{{ block.settings.text }}</a>
+    {%- else -%}
+      <p class="announcement__item" {{ block.shopify_attributes }}>{{ block.settings.text }}</p>
+    {%- endif -%}
+  {%- endfor -%}
+</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Hinweisleiste",
+  "settings": [],
+  "blocks": [
+    { "type": "message", "name": "Hinweis", "settings": [
+      { "type": "text", "id": "text", "label": "Text", "info": "Nur belegte Fakten (facts.md). Ein Angebot erst eintragen, wenn es live ist.", "default": "Lieferzeit in Deutschland 1 bis 3 Werktage mit DHL" },
+      { "type": "text", "id": "link", "label": "Link (optional)" }
+    ] }
+  ],
+  "default": {
+    "blocks": [
+      { "type": "message", "settings": { "text": "Lieferzeit in Deutschland 1 bis 3 Werktage mit DHL" } }
+    ]
+  }
+}
+{% endschema %}

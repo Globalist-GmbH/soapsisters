@@ -1,0 +1,42 @@
+<section class="brand" id="{{ section.settings.anchor | default: section.id }}" aria-labelledby="brand-title-{{ section.id }}">
+  <h2 class="brand__claim" id="brand-title-{{ section.id }}" lang="en">
+    {%- comment -%} Round 3: no person crop (CI bubble-gum portrait) next to the founder line, client decision 1, and no empty colour box in its place. {%- endcomment -%}
+    <span class="brand__line">For skin, soul</span>
+    <span class="brand__line">and sisterhood.</span>
+  </h2>
+  <div class="brand__body">
+    <div class="brand__media">
+      {%- if section.settings.image != blank -%}
+        <img src="{{ section.settings.image | image_url: width: 1000 }}" srcset="{{ section.settings.image | image_url: width: 600 }} 600w, {{ section.settings.image | image_url: width: 1000 }} 1000w" sizes="(min-width: 900px) 40vw, 90vw" alt="{{ section.settings.image.alt | default: section.settings.image_alt | escape }}" width="{{ section.settings.image.width }}" height="{{ section.settings.image.height }}" loading="lazy">
+      {%- else -%}
+        <img src="{{ 'billboard.jpg' | asset_url }}" alt="{{ section.settings.image_alt | escape }}" width="1000" height="1219" loading="lazy">
+      {%- endif -%}
+    </div>
+    <div class="brand__text">
+      <p class="brand__lead">{{ section.settings.lead }}</p>
+      {%- if section.settings.more != blank -%}<p class="brand__more">{{ section.settings.more }}</p>{%- endif -%}
+      <dl class="brand__facts">
+        {%- if section.settings.place != blank -%}<div><dt>Zuhause</dt><dd>{{ section.settings.place }}</dd></div>{%- endif -%}
+        {%- if section.settings.made != blank -%}<div><dt>Abgefüllt</dt><dd>{{ section.settings.made }}</dd></div>{%- endif -%}
+        {%- if section.settings.email != blank -%}<div><dt>Kontakt</dt><dd><a href="mailto:{{ section.settings.email }}">{{ section.settings.email }}</a></dd></div>{%- endif -%}
+      </dl>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Markenwelt",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Bild (echtes Foto, kein Personenbild aus dem CI neben diesem Text)" },
+    { "type": "text", "id": "image_alt", "label": "Bildbeschreibung", "default": "Rosa Plakatwand in einer rosa Schaumwolke vor blauem Himmel" },
+    { "type": "textarea", "id": "lead", "label": "Statement", "default": "Veronika Löwen hat Soapsister in München gegründet." },
+    { "type": "textarea", "id": "more", "label": "Zweiter Absatz (nur freigegebene Fakten)", "default": "" },
+    { "type": "text", "id": "place", "label": "Ort", "default": "München" },
+    { "type": "text", "id": "made", "label": "Abgefüllt in", "default": "Franken" },
+    { "type": "text", "id": "email", "label": "E-Mail", "default": "hello@soapsister.de" },
+    { "type": "text", "id": "anchor", "label": "Anker", "default": "ueber-uns" }
+  ],
+  "presets": [{ "name": "Markenwelt" }]
+}
+{% endschema %}
